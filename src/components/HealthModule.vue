@@ -25,7 +25,7 @@
     <div class="health-sections">
       <div class="section">
         <div class="section-header">
-          <Activity class="w-4 h-4" />
+          <Activity class="w-4 h-4 text-white" />
           <span class="section-title">心肺功能</span>
         </div>
         <div class="section-stats">
@@ -42,7 +42,7 @@
 
       <div class="section">
         <div class="section-header">
-          <TrendingDown class="w-4 h-4" />
+          <TrendingDown class="w-4 h-4 text-white" />
           <span class="section-title">疾病风险</span>
         </div>
         <div class="section-stats">
@@ -187,57 +187,31 @@ const lungCancerRiskReduction = computed(() => {
 
 .health-display {
   @apply flex items-center justify-center gap-6;
-  @apply bg-white/5 backdrop-blur-sm rounded-3xl;
+  @apply bg-white/5 rounded-lg;
   @apply border border-white/10;
   @apply p-8;
-  @apply transition-all duration-300;
-  @apply hover:bg-white/10;
 }
 
 .heart-animation {
   @apply flex-shrink-0;
 }
 
-.heart-fast {
-  animation: heartbeat-fast 0.8s infinite;
-}
-
-.heart-normal {
-  animation: heartbeat-normal 1.2s infinite;
-}
-
-.heart-slow {
-  animation: heartbeat-slow 1.8s infinite;
-}
-
-@keyframes heartbeat-fast {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.2); }
-}
-
-@keyframes heartbeat-normal {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-}
-
-@keyframes heartbeat-slow {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
+/* 移除心跳动画效果 */
 
 .health-content {
   @apply text-center;
 }
 
 .health-value {
-  @apply text-4xl font-bold text-green-400;
+  @apply text-4xl font-bold text-white;
   @apply font-mono;
-  @apply bg-gradient-to-r from-green-400 to-emerald-400;
-  @apply bg-clip-text text-transparent;
 }
 
 .health-unit {
-  @apply text-sm text-green-300 mt-1;
+  @apply text-sm text-white/70 mt-1;
+  @apply overflow-hidden text-ellipsis;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 /* 健康指标区域 */
@@ -246,11 +220,9 @@ const lungCancerRiskReduction = computed(() => {
 }
 
 .section {
-  @apply bg-white/5 backdrop-blur-sm rounded-2xl;
+  @apply bg-white/5 rounded-lg;
   @apply border border-white/10;
   @apply p-4;
-  @apply transition-all duration-300;
-  @apply hover:bg-white/10;
 }
 
 .section-header {
@@ -258,7 +230,10 @@ const lungCancerRiskReduction = computed(() => {
 }
 
 .section-title {
-  @apply text-sm font-medium text-green-200;
+  @apply text-sm font-medium text-white/70;
+  @apply overflow-hidden text-ellipsis;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .section-stats {
@@ -274,12 +249,15 @@ const lungCancerRiskReduction = computed(() => {
 }
 
 .stat-value {
-  @apply block text-lg font-bold text-green-400;
+  @apply block text-lg font-bold text-white;
   @apply font-mono;
 }
 
 .stat-label {
-  @apply block text-xs text-green-300 mt-1;
+  @apply block text-xs text-white/70 mt-1;
+  @apply overflow-hidden text-ellipsis;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 /* 响应式设计 */

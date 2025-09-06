@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心愿功能完整测试</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .test-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        .btn-secondary {
+            background: linear-gradient(45deg, #4834d4, #686de0);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(45deg, #00d2d3, #54a0ff);
+            color: white;
+        }
+        .btn-info {
+            background: linear-gradient(45deg, #ff9ff3, #f368e0);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        .result-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .console-output {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .app-links {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .app-link {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #a55eea, #26de81);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .app-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-success { background: #2ecc71; }
+        .status-error { background: #e74c3c; }
+        .status-warning { background: #f39c12; }
+        .status-info { background: #3498db; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 心愿功能完整测试</h1>
+            <p>测试戒烟应用的心愿管理功能</p>
+        </div>
+        
+        <div class="test-section">
+            <div class="test-title">
+                <span class="status-indicator status-info"></span>
+                🧪 基础功能测试
+            </div>
+            <div class="test-buttons">
+                <button class="btn btn-primary" onclick="testLocalStorage()">测试 localStorage</button>
+                <button class="btn btn-secondary" onclick="testDataStructure()">测试数据结构</button>
+                <button class="btn btn-success" onclick="testWishCRUD()">测试 CRUD 操作</button>
+            </div>
+            <div id="basic-result" class="result-area">
+                <div class="console-output">点击按钮开始测试...</div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <div class="test-title">
+                <span class="status-indicator status-warning"></span>
+                🎮 交互功能测试
+            </div>
+            <div class="test-buttons">
+                <button class="btn btn-info" onclick="runAllWishTests()">运行所有心愿测试</button>
+                <button class="btn btn-primary" onclick="testWishAddFunctionality()">测试添加功能</button>
+                <button class="btn btn-secondary" onclick="testWishEditFunctionality()">测试编辑功能</button>
+                <button class="btn btn-success" onclick="testWishDeleteFunctionality()">测试删除功能</button>
+            </div>
+            <div id="interactive-result" class="result-area">
+                <div class="console-output">点击按钮开始测试...</div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <div class="test-title">
+                <span class="status-indicator status-success"></span>
+                🔗 应用链接
+            </div>
+            <div class="app-links">
+                <a href="http://localhost:5173" target="_blank" class="app-link">🏠 应用主页</a>
+                <a href="http://localhost:5173/#/settings?tab=wishlist" target="_blank" class="app-link">💝 心愿管理</a>
+                <a href="http://localhost:5173/test-wish-modal.html" target="_blank" class="app-link">🧪 模态框测试</a>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <div class="test-title">
+                <span class="status-indicator status-info"></span>
+                📊 实时控制台输出
+            </div>
+            <div id="console-output" class="result-area">
+                <div class="console-output">控制台输出将显示在这里...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="test-wish-add.js"></script>
+    <script>
+        // 重写console.log来显示输出
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const consoleOutput = document.getElementById('console-output');
+        
+        function updateConsoleOutput(message, type = 'log') {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'warn' ? '⚠️' : '📝';
+            const newMessage = `[${timestamp}] ${prefix} ${message}\n`;
+            
+            const currentOutput = consoleOutput.querySelector('.console-output');
+            currentOutput.textContent += newMessage;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            updateConsoleOutput(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalConsoleError.apply(console, args);
+            updateConsoleOutput(args.join(' '), 'error');
+        };
+        
+        // 基础测试函数
+        function testLocalStorage() {
+            const resultArea = document.getElementById('basic-result');
+            try {
+                localStorage.setItem('test-key', 'test-value');
+                const retrieved = localStorage.getItem('test-key');
+                localStorage.removeItem('test-key');
+                
+                if (retrieved === 'test-value') {
+                    resultArea.innerHTML = '<div class="console-output">✅ localStorage 功能正常</div>';
+                    console.log('✅ localStorage 测试通过');
+                } else {
+                    resultArea.innerHTML = '<div class="console-output">❌ localStorage 读写失败</div>';
+                    console.error('❌ localStorage 测试失败');
+                }
+            } catch (error) {
+                resultArea.innerHTML = `<div class="console-output">❌ localStorage 错误: ${error.message}</div>`;
+                console.error('❌ localStorage 错误:', error.message);
+            }
+        }
+        
+        function testDataStructure() {
+            const resultArea = document.getElementById('basic-result');
+            try {
+                const wishData = {
+                    id: Date.now().toString(),
+                    name: '测试心愿',
+                    description: '这是一个测试心愿',
+                    price: 100,
+                    category: '电子产品',
+                    priority: 'medium',
+                    tags: ['测试', '功能'],
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                const requiredFields = ['id', 'name', 'price', 'priority', 'createdAt', 'updatedAt'];
+                const missingFields = requiredFields.filter(field => !wishData[field]);
+                
+                if (missingFields.length === 0) {
+                    resultArea.innerHTML = `<div class="console-output">✅ 心愿数据结构正确\n${JSON.stringify(wishData, null, 2)}</div>`;
+                    console.log('✅ 数据结构测试通过');
+                } else {
+                    resultArea.innerHTML = `<div class="console-output">❌ 缺少必要字段: ${missingFields.join(', ')}</div>`;
+                    console.error('❌ 数据结构测试失败');
+                }
+            } catch (error) {
+                resultArea.innerHTML = `<div class="console-output">❌ 数据结构测试错误: ${error.message}</div>`;
+                console.error('❌ 数据结构测试错误:', error.message);
+            }
+        }
+        
+        function testWishCRUD() {
+            const resultArea = document.getElementById('basic-result');
+            try {
+                // 清空现有数据
+                localStorage.removeItem('wishlist');
+                
+                const testWish = {
+                    id: Date.now().toString(),
+                    name: '测试心愿',
+                    description: '这是一个测试心愿',
+                    price: 100,
+                    category: '电子产品',
+                    priority: 'medium',
+                    tags: ['测试', '功能'],
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                let wishlist = [];
+                
+                // 测试添加 (Create)
+                wishlist.push(testWish);
+                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                
+                // 测试读取 (Read)
+                const saved = JSON.parse(localStorage.getItem('wishlist'));
+                if (saved.length !== 1 || saved[0].name !== testWish.name) {
+                    throw new Error('读取失败');
+                }
+                
+                // 测试更新 (Update)
+                saved[0].name = '更新后的心愿';
+                saved[0].updatedAt = new Date().toISOString();
+                localStorage.setItem('wishlist', JSON.stringify(saved));
+                
+                const updated = JSON.parse(localStorage.getItem('wishlist'));
+                if (updated[0].name !== '更新后的心愿') {
+                    throw new Error('更新失败');
+                }
+                
+                // 测试删除 (Delete)
+                const filtered = updated.filter(item => item.id !== testWish.id);
+                localStorage.setItem('wishlist', JSON.stringify(filtered));
+                
+                const afterDelete = JSON.parse(localStorage.getItem('wishlist'));
+                if (afterDelete.length !== 0) {
+                    throw new Error('删除失败');
+                }
+                
+                resultArea.innerHTML = '<div class="console-output">✅ CRUD操作全部成功\n✓ 创建\n✓ 读取\n✓ 更新\n✓ 删除</div>';
+                console.log('✅ CRUD 测试全部通过');
+                
+            } catch (error) {
+                resultArea.innerHTML = `<div class="console-output">❌ CRUD操作失败: ${error.message}</div>`;
+                console.error('❌ CRUD 测试失败:', error.message);
+            }
+        }
+        
+        // 重写心愿测试函数以显示结果
+        const originalRunAllWishTests = window.runAllWishTests;
+        window.runAllWishTests = function() {
+            const resultArea = document.getElementById('interactive-result');
+            resultArea.innerHTML = '<div class="console-output">🎯 开始运行所有心愿功能测试...\n</div>';
+            
+            const result = originalRunAllWishTests();
+            
+            setTimeout(() => {
+                if (result) {
+                    resultArea.innerHTML += '<div class="console-output">\n🎉 所有心愿功能测试通过！</div>';
+                } else {
+                    resultArea.innerHTML += '<div class="console-output">\n⚠️ 部分心愿功能测试失败</div>';
+                }
+            }, 100);
+            
+            return result;
+        };
+        
+        // 页面加载完成
+        window.addEventListener('load', function() {
+            console.log('🚀 心愿功能测试页面已加载');
+            console.log('💡 可以点击按钮运行各项测试');
+            console.log('🔗 可以点击链接访问应用页面');
+        });
+    </script>
+</body>
+</html>

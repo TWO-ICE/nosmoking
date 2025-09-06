@@ -81,7 +81,8 @@ export const getUserData = async (): Promise<UserData | null> => {
         settings: {
           pricePerPack: rawData.cigarettePrice || 20,
           cigarettesPerDay: rawData.dailyConsumption || 20,
-          cigarettesPerPack: rawData.cigarettesPerPack || 20
+          cigarettesPerPack: rawData.cigarettesPerPack || 20,
+          timerStyle: 'classic'
         },
         goal: rawData.goalItem ? {
           name: rawData.goalItem.name,
@@ -89,6 +90,11 @@ export const getUserData = async (): Promise<UserData | null> => {
           createdAt: new Date()
         } : undefined
       };
+    }
+    
+    // 确保现有数据包含计时器样式字段
+    if (rawData.settings && !rawData.settings.timerStyle) {
+      rawData.settings.timerStyle = 'classic';
     }
     
     return rawData as UserData;

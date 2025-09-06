@@ -1,3 +1,6 @@
+/* 引入专业仪表盘主题 */
+@import './styles/dashboard-theme.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,5 +16,31 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* 全局样式重置 - 专业仪表盘风格 */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+/* 移除所有默认的hover和transition效果 */
+*, *::before, *::after {
+  transition: none !important;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-primary);
+  border-radius: 4px;
 }
 

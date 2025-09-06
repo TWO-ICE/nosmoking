@@ -2,6 +2,7 @@ export interface UserSettings {
   pricePerPack: number
   cigarettesPerDay: number
   cigarettesPerPack: number
+  timerStyle: 'classic' | 'circular' | 'grid' | 'linear'
 }
 
 export interface Goal {

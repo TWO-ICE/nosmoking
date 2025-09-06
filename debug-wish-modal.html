@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心愿弹窗调试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .debug-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .log {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>心愿弹窗功能调试</h1>
+    
+    <div class="debug-section">
+        <h2>1. 检查Settings页面状态</h2>
+        <button class="btn" onclick="checkSettingsPage()">检查Settings页面</button>
+        <div id="settings-status"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>2. 模拟点击添加心愿按钮</h2>
+        <button class="btn" onclick="simulateAddWishClick()">模拟点击添加心愿</button>
+        <div id="click-status"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>3. 检查弹窗状态</h2>
+        <button class="btn" onclick="checkModalState()">检查弹窗状态</button>
+        <div id="modal-status"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>4. 调试日志</h2>
+        <button class="btn" onclick="clearLog()">清空日志</button>
+        <div id="debug-log" class="log"></div>
+    </div>
+
+    <script>
+        let debugLog = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${type.toUpperCase()}: ${message}`;
+            debugLog.push(logEntry);
+            console.log(logEntry);
+            updateLogDisplay();
+        }
+        
+        function updateLogDisplay() {
+            const logElement = document.getElementById('debug-log');
+            logElement.textContent = debugLog.join('\n');
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function clearLog() {
+            debugLog = [];
+            updateLogDisplay();
+        }
+        
+        function showStatus(elementId, message, isError = false) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.innerHTML = `<div class="status ${isError ? 'error' : 'success'}">${message}</div>`;
+            }
+        }
+        
+        function checkSettingsPage() {
+            log('开始检查Settings页面状态');
+            
+            try {
+                // 检查当前页面是否是Settings页面
+                const currentUrl = window.location.href;
+                log(`当前页面URL: ${currentUrl}`);
+                
+                if (currentUrl.includes('Settings.vue')) {
+                    log('当前在Settings页面');
+                    showStatus('settings-status', '当前在Settings页面');
+                } else {
+                    log('不在Settings页面，尝试导航到Settings页面');
+                    window.location.href = 'http://localhost:5173/src/pages/Settings.vue?tab=wishlist';
+                    return;
+                }
+                
+                // 检查Vue应用是否加载
+                if (window.Vue || document.querySelector('[data-v-]')) {
+                    log('Vue应用已加载');
+                } else {
+                    log('Vue应用未检测到', 'warn');
+                }
+                
+                // 检查添加心愿按钮是否存在
+                const addButton = document.querySelector('button[class*="add-wish"]') || 
+                                document.querySelector('button:contains("添加愿望")');
+                
+                if (addButton) {
+                    log('找到添加心愿按钮');
+                    showStatus('settings-status', 'Settings页面状态正常，找到添加心愿按钮');
+                } else {
+                    log('未找到添加心愿按钮', 'error');
+                    showStatus('settings-status', '未找到添加心愿按钮', true);
+                }
+                
+            } catch (error) {
+                log(`检查Settings页面时出错: ${error.message}`, 'error');
+                showStatus('settings-status', `检查失败: ${error.message}`, true);
+            }
+        }
+        
+        function simulateAddWishClick() {
+            log('开始模拟点击添加心愿按钮');
+            
+            try {
+                // 查找添加心愿按钮
+                const selectors = [
+                    'button[class*="add-wish"]',
+                    'button:contains("添加愿望")',
+                    '.add-wish-btn',
+                    'button[onclick*="showAddWishModal"]'
+                ];
+                
+                let addButton = null;
+                for (const selector of selectors) {
+                    addButton = document.querySelector(selector);
+                    if (addButton) {
+                        log(`使用选择器找到按钮: ${selector}`);
+                        break;
+                    }
+                }
+                
+                if (!addButton) {
+                    // 尝试通过文本内容查找
+                    const buttons = document.querySelectorAll('button');
+                    for (const button of buttons) {
+                        if (button.textContent.includes('添加愿望') || button.textContent.includes('添加心愿')) {
+                            addButton = button;
+                            log('通过文本内容找到按钮');
+                            break;
+                        }
+                    }
+                }
+                
+                if (addButton) {
+                    log('找到添加心愿按钮，准备点击');
+                    
+                    // 检查按钮是否可见和可点击
+                    const rect = addButton.getBoundingClientRect();
+                    const isVisible = rect.width > 0 && rect.height > 0;
+                    const isEnabled = !addButton.disabled;
+                    
+                    log(`按钮可见性: ${isVisible}, 按钮启用状态: ${isEnabled}`);
+                    
+                    if (isVisible && isEnabled) {
+                        // 模拟点击
+                        addButton.click();
+                        log('已点击添加心愿按钮');
+                        
+                        // 等待一段时间后检查弹窗
+                        setTimeout(() => {
+                            checkModalState();
+                        }, 500);
+                        
+                        showStatus('click-status', '成功点击添加心愿按钮');
+                    } else {
+                        log('按钮不可点击', 'error');
+                        showStatus('click-status', '按钮不可点击', true);
+                    }
+                } else {
+                    log('未找到添加心愿按钮', 'error');
+                    showStatus('click-status', '未找到添加心愿按钮', true);
+                }
+                
+            } catch (error) {
+                log(`模拟点击时出错: ${error.message}`, 'error');
+                showStatus('click-status', `点击失败: ${error.message}`, true);
+            }
+        }
+        
+        function checkModalState() {
+            log('开始检查弹窗状态');
+            
+            try {
+                // 查找弹窗元素
+                const modalSelectors = [
+                    '.modal-overlay',
+                    '[class*="modal"]',
+                    '[class*="popup"]',
+                    '[class*="dialog"]'
+                ];
+                
+                let modal = null;
+                for (const selector of modalSelectors) {
+                    modal = document.querySelector(selector);
+                    if (modal) {
+                        log(`找到弹窗元素: ${selector}`);
+                        break;
+                    }
+                }
+                
+                if (modal) {
+                    const isVisible = window.getComputedStyle(modal).display !== 'none' && 
+                                    window.getComputedStyle(modal).visibility !== 'hidden';
+                    
+                    log(`弹窗可见性: ${isVisible}`);
+                    
+                    if (isVisible) {
+                        log('弹窗已显示');
+                        showStatus('modal-status', '弹窗已正常显示');
+                        
+                        // 检查弹窗内容
+                        const titleElement = modal.querySelector('h3, .modal-title, [class*="title"]');
+                        if (titleElement) {
+                            log(`弹窗标题: ${titleElement.textContent}`);
+                        }
+                        
+                        const formElement = modal.querySelector('form, input');
+                        if (formElement) {
+                            log('找到表单元素');
+                        }
+                        
+                    } else {
+                        log('弹窗存在但不可见', 'warn');
+                        showStatus('modal-status', '弹窗存在但不可见', true);
+                    }
+                } else {
+                    log('未找到弹窗元素', 'error');
+                    showStatus('modal-status', '未找到弹窗元素', true);
+                }
+                
+            } catch (error) {
+                log(`检查弹窗状态时出错: ${error.message}`, 'error');
+                showStatus('modal-status', `检查失败: ${error.message}`, true);
+            }
+        }
+        
+        // 页面加载时自动开始调试
+        window.onload = function() {
+            log('调试页面已加载');
+            
+            // 如果不在Settings页面，自动导航
+            if (!window.location.href.includes('Settings.vue')) {
+                log('不在Settings页面，3秒后自动导航');
+                setTimeout(() => {
+                    window.location.href = 'http://localhost:5173/src/pages/Settings.vue?tab=wishlist';
+                }, 3000);
+            } else {
+                // 自动开始检查
+                setTimeout(checkSettingsPage, 1000);
+            }
+        };
+        
+        // 监听页面变化
+        let lastUrl = location.href;
+        new MutationObserver(() => {
+            const url = location.href;
+            if (url !== lastUrl) {
+                lastUrl = url;
+                log(`页面URL变化: ${url}`);
+                if (url.includes('Settings.vue')) {
+                    setTimeout(checkSettingsPage, 1000);
+                }
+            }
+        }).observe(document, {subtree: true, childList: true});
+    </script>
+</body>
+</html>

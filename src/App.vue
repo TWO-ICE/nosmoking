@@ -40,9 +40,7 @@ html, body {
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.7);
-}
+
 
 /* 输入框样式重置 */
 input, select, textarea {

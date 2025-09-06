@@ -513,25 +513,24 @@ onMounted(() => {
   font-family: 'JetBrains Mono', 'Consolas', monospace;
 }
 
-/* 弹窗样式 */
+/* 弹窗样式 - 深蓝色主题 */
 .modal-overlay {
-  @apply fixed inset-0 z-50;
-  @apply bg-black/50 backdrop-blur-sm;
-  @apply flex items-center justify-center;
-  @apply p-4;
+  @apply fixed inset-0 bg-black/60 backdrop-blur-sm;
+  @apply flex items-center justify-center p-4;
+  @apply z-50;
 }
 
 .modal-content {
-  @apply bg-gray-900/95 backdrop-blur-md;
-  @apply border border-white/20;
-  @apply rounded-3xl;
-  @apply max-w-md w-full;
-  @apply shadow-2xl;
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.95) 0%, rgba(37, 99, 235, 0.95) 100%);
+  @apply rounded-2xl shadow-2xl;
+  @apply w-full max-w-lg max-h-[90vh] overflow-y-auto;
+  @apply border border-blue-400/30;
+  backdrop-filter: blur(20px);
 }
 
 .modal-header {
-  @apply flex justify-between items-center;
-  @apply p-6 pb-0;
+  @apply flex items-center justify-between;
+  @apply p-6 pb-4;
 }
 
 .modal-title {
@@ -539,8 +538,10 @@ onMounted(() => {
 }
 
 .modal-close {
-  @apply text-gray-400 hover:text-white;
-  @apply transition-colors duration-200;
+  @apply p-2 rounded-xl;
+  @apply text-white/70 hover:text-white;
+  @apply bg-white/10 hover:bg-white/20;
+  @apply transition-all duration-200;
 }
 
 .modal-body {

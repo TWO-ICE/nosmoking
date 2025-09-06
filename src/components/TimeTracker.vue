@@ -289,25 +289,15 @@ defineExpose({
 
 .time-card {
   @apply flex flex-col items-center;
-  @apply bg-white/10 backdrop-blur-md rounded-2xl;
+  @apply bg-white/10 rounded-lg;
   @apply border border-white/20;
   @apply p-6 min-w-[120px];
-  @apply shadow-lg;
-  transition: all 0.3s ease;
-}
-
-.time-card:hover {
-  @apply bg-white/15 border-white/30;
-  @apply shadow-xl;
-  transform: translateY(-2px);
 }
 
 .time-value {
   @apply text-4xl md:text-5xl font-bold;
-  @apply text-transparent bg-clip-text;
-  @apply bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600;
+  @apply text-white;
   font-family: 'JetBrains Mono', 'Consolas', monospace;
-  text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
 }
 
 .time-label {
@@ -328,20 +318,14 @@ defineExpose({
 
 .total-item {
   @apply flex flex-col items-center;
-  @apply bg-white/5 backdrop-blur-sm rounded-xl;
+  @apply bg-white/5 rounded-lg;
   @apply border border-white/10;
   @apply p-4 min-w-[100px];
-  transition: all 0.3s ease;
-}
-
-.total-item:hover {
-  @apply bg-white/10 border-white/20;
 }
 
 .total-value {
   @apply text-xl md:text-2xl font-bold;
-  @apply text-transparent bg-clip-text;
-  @apply bg-gradient-to-r from-emerald-400 to-cyan-400;
+  @apply text-white;
   font-family: 'JetBrains Mono', 'Consolas', monospace;
 }
 
@@ -376,17 +360,5 @@ defineExpose({
   }
 }
 
-/* 动画效果 */
-@keyframes glow {
-  0%, 100% {
-    text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
-  }
-  50% {
-    text-shadow: 0 0 30px rgba(59, 130, 246, 0.8), 0 0 40px rgba(59, 130, 246, 0.6);
-  }
-}
-
-.time-value {
-  animation: glow 3s ease-in-out infinite;
-}
+/* 移除所有动画效果 */
 </style>

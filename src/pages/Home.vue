@@ -186,15 +186,11 @@ onUnmounted(() => {
 
 /* 设置按钮 */
 .settings-button {
-  @apply bg-violet-500/15 backdrop-blur-md;
-  @apply border border-violet-400/25;
-  @apply rounded-2xl;
+  @apply bg-white/10;
+  @apply border border-white/20;
+  @apply rounded-lg;
   @apply p-4;
-  @apply transition-all duration-500 ease-out;
-  @apply hover:bg-violet-500/25 hover:scale-110 hover:rotate-12;
-  @apply text-violet-300 hover:text-violet-100;
-  @apply shadow-xl shadow-violet-500/20;
-  @apply relative overflow-hidden;
+  @apply text-white;
 }
 
 .settings-button::before {
@@ -214,11 +210,8 @@ onUnmounted(() => {
 /* 模块基础样式 - 优化圆角和阴影 */
 .dashboard-module {
   @apply relative;
-  @apply backdrop-blur-xl rounded-3xl;
+  @apply rounded-lg;
   @apply border border-white/20;
-  @apply shadow-xl shadow-black/20;
-  @apply transition-all duration-500 ease-out;
-  @apply hover:scale-[1.02] hover:shadow-2xl;
   @apply overflow-hidden;
 }
 
@@ -233,56 +226,20 @@ onUnmounted(() => {
 
 /* 计时模块 - 青色主题 */
 .timer-module {
-  background: linear-gradient(135deg, 
-    rgba(6, 182, 212, 0.1) 0%,    /* cyan-500 */
-    rgba(8, 145, 178, 0.05) 100%  /* cyan-600 */
-  );
-  @apply border-cyan-500/20;
-}
-
-.timer-module:hover {
-  background: linear-gradient(135deg, 
-    rgba(6, 182, 212, 0.15) 0%,
-    rgba(8, 145, 178, 0.08) 100%
-  );
-  @apply border-cyan-400/30;
-  @apply shadow-cyan-500/20;
+  background: var(--bg-secondary);
+  @apply border-white/20;
 }
 
 /* 金额模块 - 金色主题 */
 .money-module {
-  background: linear-gradient(135deg, 
-    rgba(245, 158, 11, 0.1) 0%,   /* amber-500 */
-    rgba(217, 119, 6, 0.05) 100%  /* amber-600 */
-  );
-  @apply border-amber-500/20;
-}
-
-.money-module:hover {
-  background: linear-gradient(135deg, 
-    rgba(245, 158, 11, 0.15) 0%,
-    rgba(217, 119, 6, 0.08) 100%
-  );
-  @apply border-amber-400/30;
-  @apply shadow-amber-500/20;
+  background: var(--bg-secondary);
+  @apply border-white/20;
 }
 
 /* 健康模块 - 绿色主题 */
 .health-module {
-  background: linear-gradient(135deg, 
-    rgba(34, 197, 94, 0.1) 0%,    /* green-500 */
-    rgba(22, 163, 74, 0.05) 100%  /* green-600 */
-  );
-  @apply border-green-500/20;
-}
-
-.health-module:hover {
-  background: linear-gradient(135deg, 
-    rgba(34, 197, 94, 0.15) 0%,
-    rgba(22, 163, 74, 0.08) 100%
-  );
-  @apply border-green-400/30;
-  @apply shadow-green-500/20;
+  background: var(--bg-secondary);
+  @apply border-white/20;
 }
 
 .header-content {
@@ -306,18 +263,10 @@ onUnmounted(() => {
 }
 
 .settings-btn {
-  @apply p-3 rounded-2xl;
-  @apply bg-white/10 backdrop-blur-sm;
+  @apply p-3 rounded-lg;
+  @apply bg-white/10;
   @apply border border-white/20;
-  @apply text-gray-300 hover:text-white;
-  @apply shadow-lg;
-  transition: all 0.3s ease;
-}
-
-.settings-btn:hover {
-  @apply bg-white/20 border-white/30;
-  @apply shadow-xl;
-  transform: translateY(-2px) scale(1.05);
+  @apply text-white;
 }
 
 .stats-section {
@@ -325,16 +274,9 @@ onUnmounted(() => {
 }
 
 .stats-card {
-  @apply bg-white/5 backdrop-blur-md rounded-3xl;
+  @apply bg-white/5 rounded-lg;
   @apply border border-white/10;
   @apply p-6;
-  @apply shadow-2xl;
-  transition: all 0.3s ease;
-}
-
-.stats-card:hover {
-  @apply bg-white/10 border-white/20;
-  transform: translateY(-4px);
 }
 
 .goal-section,
@@ -343,7 +285,7 @@ onUnmounted(() => {
 }
 
 .quick-actions {
-  @apply bg-white/5 backdrop-blur-md rounded-3xl;
+  @apply bg-white/5 rounded-lg;
   @apply border border-white/10;
   @apply p-6;
 }
@@ -354,19 +296,11 @@ onUnmounted(() => {
 
 .action-btn {
   @apply flex flex-col items-center justify-center;
-  @apply bg-white/10 backdrop-blur-sm rounded-2xl;
+  @apply bg-white/10 rounded-lg;
   @apply border border-white/20;
   @apply p-6;
-  @apply text-gray-300 hover:text-white;
-  @apply shadow-lg;
+  @apply text-white;
   @apply font-medium;
-  transition: all 0.3s ease;
-}
-
-.action-btn:hover {
-  @apply bg-white/20 border-white/30;
-  @apply shadow-xl;
-  transform: translateY(-4px) scale(1.02);
 }
 
 .loading-overlay {
@@ -377,10 +311,9 @@ onUnmounted(() => {
 
 .loading-content {
   @apply flex flex-col items-center;
-  @apply bg-white/10 backdrop-blur-md rounded-3xl;
+  @apply bg-white/10 rounded-lg;
   @apply border border-white/20;
   @apply p-8;
-  @apply shadow-2xl;
 }
 
 .loading-spinner {

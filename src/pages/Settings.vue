@@ -105,8 +105,10 @@
           </div>
         </div>
 
+
+
         <!-- 愿望清单管理 -->
-        <div v-if="activeTab === 'goal'" class="tab-panel">
+        <div v-if="activeTab === 'wishlist'" class="tab-panel">
           <div class="settings-section">
             <div class="section-header">
               <h2 class="section-title">愿望清单管理</h2>
@@ -233,168 +235,227 @@
           <div class="settings-section">
             <h2 class="section-title">数据管理</h2>
             
-            <div class="data-actions">
-              <div class="action-card">
-                <div class="action-info">
-                  <h3 class="action-title">导出数据</h3>
-                  <p class="action-description">将您的戒烟数据导出为JSON文件</p>
+            <!-- 数据概览 -->
+            <div class="data-overview">
+              <h3 class="subsection-title">数据概览</h3>
+              <div class="overview-grid">
+                <div class="overview-card">
+                  <div class="overview-icon">
+                    <Calendar class="w-8 h-8 text-blue-400" />
+                  </div>
+                  <div class="overview-content">
+                    <div class="overview-value">{{ timeStats.days.toFixed(0) }}</div>
+                    <div class="overview-label">戒烟天数</div>
+                    <div class="overview-detail">{{ timeStats.hours.toFixed(0) }} 小时 {{ timeStats.minutes.toFixed(0) }} 分钟</div>
+                  </div>
                 </div>
-                <button class="action-btn primary" @click="exportData">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  导出
-                </button>
-              </div>
-              
-              <div class="action-card">
-                <div class="action-info">
-                  <h3 class="action-title">导入数据</h3>
-                  <p class="action-description">从JSON文件恢复您的戒烟数据</p>
+                
+                <div class="overview-card">
+                  <div class="overview-icon">
+                    <DollarSign class="w-8 h-8 text-green-400" />
+                  </div>
+                  <div class="overview-content">
+                    <div class="overview-value">¥{{ moneyStats.savedMoney.toFixed(2) }}</div>
+                    <div class="overview-label">节省金额</div>
+                    <div class="overview-detail">约 {{ (moneyStats.savedMoney / localUserData.settings.pricePerPack).toFixed(1) }} 包香烟</div>
+                  </div>
                 </div>
-                <label class="action-btn secondary">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
-                  </svg>
-                  导入
-                  <input type="file" accept=".json" @change="importData" class="hidden" />
-                </label>
-              </div>
-              
-              <div class="action-card danger">
-                <div class="action-info">
-                  <h3 class="action-title">清除数据</h3>
-                  <p class="action-description">删除所有戒烟数据，此操作不可恢复</p>
+                
+                <div class="overview-card">
+                  <div class="overview-icon">
+                    <TrendingUp class="w-8 h-8 text-purple-400" />
+                  </div>
+                  <div class="overview-content">
+                    <div class="overview-value">{{ moneyStats.cigarettesNotSmoked.toFixed(0) }}</div>
+                    <div class="overview-label">未吸香烟</div>
+                    <div class="overview-detail">每日节省 {{ localUserData.settings.cigarettesPerDay }} 支</div>
+                  </div>
                 </div>
-                <button class="action-btn danger" @click="clearData">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  清除
-                </button>
+                
+                <div class="overview-card">
+                  <div class="overview-icon">
+                    <Target class="w-8 h-8 text-pink-400" />
+                  </div>
+                  <div class="overview-content">
+                    <div class="overview-value">{{ localWishlist.length }}</div>
+                    <div class="overview-label">心愿数量</div>
+                    <div class="overview-detail">{{ wishlistStats?.affordableItems || 0 }} 个可实现</div>
+                  </div>
+                </div>
               </div>
             </div>
             
-            <div class="data-stats">
-              <h3 class="stats-title">数据统计</h3>
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <span class="stat-label">戒烟天数</span>
-                  <span class="stat-value">{{ timeStats.days.toFixed(1) }}</span>
+            <!-- 健康改善统计 -->
+            <div class="health-stats">
+              <h3 class="subsection-title">健康改善</h3>
+              <div class="health-grid">
+                <div class="health-item">
+                  <div class="health-icon">
+                    <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                  </div>
+                  <div class="health-content">
+                    <div class="health-title">心率恢复</div>
+                    <div class="health-desc">{{ timeStats.hours >= 20 ? '已恢复正常' : '正在恢复中' }}</div>
+                    <div class="health-time">20分钟后开始改善</div>
+                  </div>
                 </div>
-                <div class="stat-item">
+                
+                <div class="health-item">
+                  <div class="health-icon">
+                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </div>
+                  <div class="health-content">
+                    <div class="health-title">血氧水平</div>
+                    <div class="health-desc">{{ timeStats.hours >= 12 ? '已恢复正常' : '正在改善' }}</div>
+                    <div class="health-time">12小时后显著改善</div>
+                  </div>
+                </div>
+                
+                <div class="health-item">
+                  <div class="health-icon">
+                    <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                  </div>
+                  <div class="health-content">
+                    <div class="health-title">味觉嗅觉</div>
+                    <div class="health-desc">{{ timeStats.days >= 2 ? '明显改善' : '开始恢复' }}</div>
+                    <div class="health-time">48小时后开始恢复</div>
+                  </div>
+                </div>
+                
+                <div class="health-item">
+                  <div class="health-icon">
+                    <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                  </div>
+                  <div class="health-content">
+                    <div class="health-title">肺功能</div>
+                    <div class="health-desc">{{ timeStats.days >= 30 ? '显著改善' : '逐步恢复' }}</div>
+                    <div class="health-time">1个月后显著改善</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 数据操作 -->
+            <div class="data-actions">
+              <h3 class="subsection-title">数据操作</h3>
+              <div class="actions-grid">
+                <div class="action-card">
+                  <div class="action-info">
+                    <h4 class="action-title">导出数据</h4>
+                    <p class="action-description">将您的戒烟数据和心愿清单导出为JSON文件，便于备份和迁移</p>
+                  </div>
+                  <button class="action-btn primary" @click="exportData">
+                    <Save class="w-5 h-5" />
+                    导出
+                  </button>
+                </div>
+                
+                <div class="action-card">
+                  <div class="action-info">
+                    <h4 class="action-title">导入数据</h4>
+                    <p class="action-description">从之前导出的JSON文件恢复您的戒烟数据</p>
+                  </div>
+                  <label class="action-btn secondary">
+                    <TrendingDown class="w-5 h-5" />
+                    导入
+                    <input type="file" accept=".json" @change="importData" class="hidden" />
+                  </label>
+                </div>
+                
+                <div class="action-card">
+                  <div class="action-info">
+                    <h4 class="action-title">云端备份</h4>
+                    <p class="action-description">将数据备份到云端存储（模拟功能）</p>
+                  </div>
+                  <button class="action-btn secondary" @click="backupToCloud">
+                    <Save class="w-5 h-5" />
+                    备份
+                  </button>
+                </div>
+                
+                <div class="action-card">
+                  <div class="action-info">
+                    <h4 class="action-title">云端恢复</h4>
+                    <p class="action-description">从云端恢复之前备份的数据（模拟功能）</p>
+                  </div>
+                  <button class="action-btn secondary" @click="restoreFromCloud">
+                    <TrendingDown class="w-5 h-5" />
+                    恢复
+                  </button>
+                </div>
+                
+                <div class="action-card danger">
+                  <div class="action-info">
+                    <h4 class="action-title">重置数据</h4>
+                    <p class="action-description">清除所有戒烟数据和心愿清单，重新开始戒烟之旅</p>
+                  </div>
+                  <button class="action-btn danger" @click="clearData">
+                    <Trash2 class="w-5 h-5" />
+                    重置
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 详细统计 -->
+            <div class="detailed-stats">
+              <h3 class="subsection-title">详细统计</h3>
+              <div class="stats-table">
+                <div class="stat-row">
+                  <span class="stat-label">戒烟开始时间</span>
+                  <span class="stat-value">{{ new Date(localUserData.quitTime).toLocaleString('zh-CN') }}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">戒烟总时长</span>
+                  <span class="stat-value">{{ totalQuitDays }}天 {{ timeStats.hours.toFixed(0) }}小时 {{ timeStats.minutes.toFixed(0) }}分钟</span>
+                </div>
+                <div class="stat-row">
                   <span class="stat-label">节省金额</span>
-                  <span class="stat-value">¥{{ moneyStats.savedMoney.toFixed(2) }}</span>
+                  <span class="stat-value">¥{{ totalSavedMoney.toFixed(2) }}</span>
                 </div>
-                <div class="stat-item">
-                  <span class="stat-label">未吸香烟</span>
-                  <span class="stat-value">{{ moneyStats.cigarettesNotSmoked.toFixed(0) }}支</span>
+                <div class="stat-row">
+                  <span class="stat-label">未吸香烟数量</span>
+                  <span class="stat-value">{{ totalCigarettesAvoided }} 支</span>
                 </div>
-                <div class="stat-item">
-                  <span class="stat-label">数据大小</span>
+                <div class="stat-row">
+                  <span class="stat-label">心愿清单</span>
+                  <span class="stat-value">{{ localWishlist.length }} 个心愿，总价值 ¥{{ wishlistStats?.totalValue.toFixed(2) || '0.00' }}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">可实现心愿</span>
+                  <span class="stat-value">{{ wishlistStats?.affordableItems || 0 }} 个</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">数据存储大小</span>
                   <span class="stat-value">{{ dataSize }}</span>
                 </div>
+                <div class="stat-row">
+                  <span class="stat-label">最后更新时间</span>
+                  <span class="stat-value">{{ new Date().toLocaleString('zh-CN') }}</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-    
-    <!-- 添加/编辑愿望弹窗 -->
-    <div v-if="showAddWishModal" class="modal-overlay" @click="closeWishModal">
-      <div class="modal-content" @click.stop>
-        <div class="modal-header">
-          <h3 class="modal-title">{{ editingWish ? '编辑愿望' : '添加愿望' }}</h3>
-          <button @click="closeWishModal" class="modal-close">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        
-        <form @submit.prevent="saveWish" class="modal-form">
-          <div class="form-group">
-            <label for="wishName" class="form-label">愿望名称 *</label>
-            <input
-              id="wishName"
-              v-model="wishForm.name"
-              type="text"
-              required
-              class="form-input"
-              placeholder="输入愿望名称"
-            />
-          </div>
-          
-          <div class="form-group">
-            <label for="wishDescription" class="form-label">描述</label>
-            <textarea
-              id="wishDescription"
-              v-model="wishForm.description"
-              class="form-textarea"
-              placeholder="描述你的愿望"
-              rows="3"
-            ></textarea>
-          </div>
-          
-          <div class="form-row">
-            <div class="form-group">
-              <label for="wishPrice" class="form-label">价格 *</label>
-              <input
-                id="wishPrice"
-                v-model.number="wishForm.price"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                class="form-input"
-                placeholder="0.00"
-              />
-            </div>
-            
-            <div class="form-group">
-              <label for="wishCategory" class="form-label">分类</label>
-              <input
-                id="wishCategory"
-                v-model="wishForm.category"
-                type="text"
-                class="form-input"
-                placeholder="分类"
-              />
-            </div>
-          </div>
-          
-          <div class="form-group">
-            <label for="wishPriority" class="form-label">优先级</label>
-            <select id="wishPriority" v-model="wishForm.priority" class="form-select">
-              <option value="low">低</option>
-              <option value="medium">中</option>
-              <option value="high">高</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="wishTags" class="form-label">标签</label>
-            <input
-              id="wishTags"
-              v-model="wishTagsInput"
-              type="text"
-              class="form-input"
-              placeholder="用逗号分隔多个标签"
-            />
-          </div>
-          
-          <div class="modal-actions">
-            <button type="button" @click="closeWishModal" class="btn-secondary">
-              取消
-            </button>
-            <button type="submit" class="btn-primary">
-              {{ editingWish ? '更新' : '添加' }}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+
+    <!-- 心愿弹窗 -->
+    <WishModal
+      :show="showAddWishModal"
+      :editing-wish="editingWish"
+      @close="closeWishModal"
+      @save="saveWish"
+      @update="updateWish"
+    />
   </div>
 </template>
 
@@ -406,15 +467,17 @@ import { getUserData, saveUserData, exportUserData, importUserData, clearUserDat
 import { calculateTimeStats, calculateMoneyStats } from '../utils/calculations';
 import { commonItems, getAllCategories } from '../data/commonItems';
 import type { WishlistItem } from '@/types/wishlist';
+import { Settings, Target, BarChart3, Save, Calendar, DollarSign, TrendingUp, TrendingDown, Plus, Trash2, Edit3, Cloud, CloudDownload } from 'lucide-vue-next';
+import WishModal from '@/components/WishModal.vue';
 
 const route = useRoute();
 const router = useRouter();
 
 // 标签页定义
 const tabs = [
-  { id: 'basic', label: '基础设置', icon: 'svg' },
-  { id: 'goal', label: '愿望清单', icon: 'svg' },
-  { id: 'data', label: '数据管理', icon: 'svg' }
+  { id: 'basic', label: '基础设置', icon: Settings },
+  { id: 'wishlist', label: '心愿管理', icon: Target },
+  { id: 'data', label: '数据管理', icon: BarChart3 }
 ];
 
 // 响应式数据
@@ -424,7 +487,8 @@ const localUserData = ref<UserData>({
   settings: {
     pricePerPack: 20,
     cigarettesPerPack: 20,
-    cigarettesPerDay: 20
+    cigarettesPerDay: 20,
+    timerStyle: 'classic'
   },
   goal: undefined
 });
@@ -447,6 +511,8 @@ const wishForm = ref({
 
 const searchQuery = ref('');
 const selectedCategory = ref('');
+
+
 
 // 计算属性
 const timeStats = computed(() => {
@@ -480,11 +546,31 @@ const filteredItems = computed(() => {
 });
 
 const dataSize = computed(() => {
-  const data = JSON.stringify(localUserData.value);
+  const data = JSON.stringify({
+    userData: localUserData.value,
+    wishlist: localWishlist.value
+  });
   const bytes = new Blob([data]).size;
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+});
+
+// 数据统计计算
+const totalQuitDays = computed(() => {
+  const quitTime = new Date(localUserData.value.quitTime);
+  const now = new Date();
+  return Math.floor((now.getTime() - quitTime.getTime()) / (1000 * 60 * 60 * 24));
+});
+
+const totalSavedMoney = computed(() => {
+  const days = totalQuitDays.value;
+  const dailyCost = (localUserData.value.settings.pricePerPack / localUserData.value.settings.cigarettesPerPack) * localUserData.value.settings.cigarettesPerDay;
+  return Math.floor(days * dailyCost);
+});
+
+const totalCigarettesAvoided = computed(() => {
+  return totalQuitDays.value * localUserData.value.settings.cigarettesPerDay;
 });
 
 // 愿望清单统计
@@ -531,6 +617,8 @@ const saveSettings = async () => {
   }
 };
 
+
+
 const updateStartTimeInput = () => {
   const date = new Date(localUserData.value.quitTime);
   const year = date.getFullYear();
@@ -568,6 +656,7 @@ const removeGoal = () => {
 const exportData = () => {
   const data = {
     userData: localUserData.value,
+    wishlist: localWishlist.value,
     exportDate: new Date().toISOString(),
     version: '1.0'
   };
@@ -579,6 +668,7 @@ const exportData = () => {
   a.download = `quit-smoking-data-${new Date().toISOString().split('T')[0]}.json`;
   a.click();
   URL.revokeObjectURL(url);
+  alert('数据导出成功！');
 };
 
 const importData = (event: Event) => {
@@ -597,31 +687,63 @@ const importData = (event: Event) => {
         saveSettings();
         updateStartTimeInput();
       }
+      if (data.wishlist) {
+        localWishlist.value = data.wishlist;
+        saveWishlist();
+      }
+      alert('数据导入成功！');
     } catch (error) {
       console.error('导入数据失败:', error);
+      alert('导入数据失败，请检查文件格式！');
     }
   };
   reader.readAsText(file);
 };
 
 const clearData = () => {
-  if (confirm('确定要清除所有数据吗？此操作不可恢复！')) {
-    if (confirm('请再次确认：这将删除您的所有戒烟记录！')) {
+  if (confirm('确定要重置所有数据吗？此操作不可恢复！')) {
+    if (confirm('请再次确认：这将删除您的所有戒烟记录和愿望清单！')) {
       clearUserData();
       localUserData.value = {
         quitTime: new Date().toISOString(),
         settings: {
           pricePerPack: 20,
           cigarettesPerDay: 20,
-          cigarettesPerPack: 20
+          cigarettesPerPack: 20,
+          timerStyle: 'classic'
         },
         goal: undefined
       };
       localWishlist.value = [];
       localStorage.removeItem('wishlist');
       updateStartTimeInput();
-      alert('数据已清除。');
+      alert('所有数据已重置完成！');
     }
+  }
+};
+
+// 备份数据到云端（模拟功能）
+const backupToCloud = () => {
+  // 这里可以集成真实的云存储服务
+  const data = {
+    userData: localUserData.value,
+    wishlist: localWishlist.value,
+    backupDate: new Date().toISOString()
+  };
+  
+  // 模拟上传过程
+  setTimeout(() => {
+    alert('数据备份成功！（模拟功能）');
+  }, 1000);
+};
+
+// 从云端恢复数据（模拟功能）
+const restoreFromCloud = () => {
+  if (confirm('确定要从云端恢复数据吗？这将覆盖当前数据！')) {
+    // 模拟恢复过程
+    setTimeout(() => {
+      alert('数据恢复成功！（模拟功能）');
+    }, 1000);
   }
 };
 
@@ -697,58 +819,56 @@ const deleteWish = (id: string) => {
   }
 }
 
-const saveWish = () => {
-  if (!wishForm.value.name.trim()) {
+const saveWish = (wishData: any) => {
+  if (!wishData.name?.trim()) {
     alert('请输入愿望名称')
     return
   }
   
-  if (wishForm.value.price <= 0) {
+  if (wishData.price <= 0) {
     alert('请输入有效的价格')
     return
   }
   
-  // 处理标签
-  const tags = wishTagsInput.value
-    .split(',')
-    .map(tag => tag.trim())
-    .filter(tag => tag.length > 0)
-  
-  if (editingWish.value) {
-    // 编辑现有愿望
-    const index = localWishlist.value.findIndex(item => item.id === editingWish.value!.id)
-    if (index > -1) {
-      localWishlist.value[index] = {
-        ...editingWish.value,
-        name: wishForm.value.name,
-        description: wishForm.value.description,
-        price: wishForm.value.price,
-        category: wishForm.value.category,
-        priority: wishForm.value.priority,
-        tags,
-        updatedAt: new Date().toISOString()
-      }
-      alert('愿望已更新')
-    }
-  } else {
-    // 添加新愿望
-    const newWish: WishlistItem = {
-      id: Date.now().toString(),
-      name: wishForm.value.name,
-      description: wishForm.value.description,
-      price: wishForm.value.price,
-      category: wishForm.value.category,
-      priority: wishForm.value.priority,
-      tags,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    }
-    localWishlist.value.push(newWish)
-    alert('愿望已添加')
+  // 添加新愿望
+  const newWish: WishlistItem = {
+    id: Date.now().toString(),
+    ...wishData,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   }
+  localWishlist.value.push(newWish)
+  alert('愿望已添加')
   
   saveWishlist()
   closeWishModal()
+}
+
+const updateWish = (id: string, wishData: any) => {
+  if (!wishData.name?.trim()) {
+    alert('请输入愿望名称')
+    return
+  }
+  
+  if (wishData.price <= 0) {
+    alert('请输入有效的价格')
+    return
+  }
+  
+  // 编辑现有愿望
+  const index = localWishlist.value.findIndex(item => item.id === id)
+  if (index > -1) {
+    localWishlist.value[index] = {
+      ...localWishlist.value[index],
+      ...wishData,
+      updatedAt: new Date().toISOString()
+    }
+    alert('愿望已更新')
+    saveWishlist()
+    closeWishModal()
+  } else {
+    alert('未找到要更新的愿望')
+  }
 }
 
 // 监听路由参数
@@ -759,9 +879,9 @@ watch(() => route.query.tab, (newTab) => {
 }, { immediate: true });
 
 // 组件挂载
-onMounted(() => {
-  loadUserData();
-  loadWishlist();
+onMounted(async () => {
+  await loadUserData();
+  await loadWishlist();
 });
 </script>
 
@@ -821,16 +941,10 @@ onMounted(() => {
 }
 
 .back-btn {
-  @apply p-2 rounded-xl mr-4;
-  @apply bg-white/10 backdrop-blur-sm;
+  @apply p-2 rounded-lg mr-4;
+  @apply bg-white/10;
   @apply border border-white/20;
-  @apply text-gray-300 hover:text-white;
-  transition: all 0.3s ease;
-}
-
-.back-btn:hover {
-  @apply bg-white/20 border-white/30;
-  transform: translateX(-2px);
+  @apply text-white;
 }
 
 .page-title {
@@ -841,25 +955,23 @@ onMounted(() => {
 
 .tab-navigation {
   @apply flex space-x-2 mb-8;
-  @apply bg-white/5 backdrop-blur-md rounded-2xl;
+  @apply bg-white/5 rounded-lg;
   @apply border border-white/10;
   @apply p-2;
 }
 
 .tab-btn {
   @apply flex items-center space-x-2 px-6 py-3;
-  @apply rounded-xl font-medium;
-  @apply text-gray-400 hover:text-white;
-  @apply transition-all duration-300;
+  @apply rounded-lg font-medium;
+  @apply text-gray-400;
 }
 
 .tab-btn.active {
   @apply bg-white/20 text-white;
-  @apply shadow-lg;
 }
 
 .tab-content {
-  @apply bg-white/5 backdrop-blur-md rounded-3xl;
+  @apply bg-white/5 rounded-lg;
   @apply border border-white/10;
   @apply p-8;
 }
@@ -881,20 +993,15 @@ onMounted(() => {
 }
 
 .form-label {
-  @apply block text-sm font-medium text-gray-300;
+  @apply block text-sm font-semibold text-white/90;
 }
 
 .form-input {
-  @apply w-full px-4 py-3 rounded-xl;
-  @apply bg-white/10 backdrop-blur-sm;
+  @apply w-full px-4 py-3 rounded-lg;
+  @apply bg-white/10;
   @apply border border-white/20;
   @apply text-white placeholder-gray-400;
-  @apply focus:outline-none focus:ring-2 focus:ring-purple-500;
-  transition: all 0.3s ease;
-}
-
-.form-input:focus {
-  @apply bg-white/15 border-white/30;
+  @apply focus:outline-none focus:border-white/40;
 }
 
 .form-help {
@@ -907,7 +1014,7 @@ onMounted(() => {
 }
 
 .add-wish-btn {
-  @apply flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg transition-colors;
+  @apply flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg;
 }
 
 .wishlist-stats {
@@ -979,11 +1086,11 @@ onMounted(() => {
 }
 
 .edit-btn {
-  @apply text-blue-400 hover:text-blue-300 hover:bg-blue-900/20;
+  @apply text-blue-400;
 }
 
 .delete-btn {
-  @apply text-red-400 hover:text-red-300 hover:bg-red-900/20;
+  @apply text-red-400;
 }
 
 .wish-description {
@@ -1027,7 +1134,7 @@ onMounted(() => {
 }
 
 .progress-fill {
-  @apply bg-amber-500 h-2 rounded-full transition-all duration-300;
+  @apply bg-blue-500 h-2 rounded-full transition-all duration-300;
 }
 
 .progress-text {
@@ -1038,25 +1145,35 @@ onMounted(() => {
   @apply text-green-400 font-medium;
 }
 
-/* 弹窗样式 */
+/* 弹窗样式 - 深蓝色主题 */
 .modal-overlay {
-  @apply fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4;
+  @apply fixed inset-0 bg-black/60 backdrop-blur-sm;
+  @apply flex items-center justify-center p-4;
+  @apply z-50;
 }
 
 .modal-content {
-  @apply bg-gray-900 rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto;
+  background: #222c3e;
+  @apply rounded-2xl shadow-2xl;
+  @apply w-full max-w-lg max-h-[90vh] overflow-y-auto;
+  @apply border border-blue-400/30;
+  backdrop-filter: blur(20px);
 }
 
 .modal-header {
-  @apply flex items-center justify-between p-6 border-b border-gray-700;
+  @apply flex items-center justify-between;
+  @apply p-6 pb-4;
 }
 
 .modal-title {
-  @apply text-xl font-semibold text-white;
+  @apply text-xl font-bold text-white;
 }
 
 .modal-close {
-  @apply p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors;
+  @apply p-2 rounded-xl;
+  @apply text-white/70 hover:text-white;
+  @apply bg-white/10 hover:bg-white/20;
+  @apply transition-all duration-200;
 }
 
 .modal-form {
@@ -1068,19 +1185,40 @@ onMounted(() => {
 }
 
 .form-row {
-  @apply grid grid-cols-2 gap-4;
+  @apply grid grid-cols-1 md:grid-cols-2 gap-4;
+}
+
+.form-actions {
+  @apply flex gap-3 pt-4;
 }
 
 .form-label {
-  @apply block text-sm font-medium text-gray-300;
+  @apply block text-sm font-semibold text-white/90;
 }
 
-.form-input, .form-textarea, .form-select {
-  @apply w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:border-amber-500 focus:outline-none;
+.form-input {
+  @apply w-full px-4 py-3 rounded-xl;
+  @apply bg-white/10 border border-white/20;
+  @apply text-white placeholder-white/50;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400;
+  @apply transition-all duration-200;
 }
 
 .form-textarea {
+  @apply w-full px-4 py-3 rounded-xl;
+  @apply bg-white/10 border border-white/20;
+  @apply text-white placeholder-white/50;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400;
+  @apply transition-all duration-200;
   @apply resize-none;
+}
+
+.form-select {
+  @apply w-full px-4 py-3 rounded-xl;
+  @apply bg-white/10 border border-white/20;
+  @apply text-white;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400;
+  @apply transition-all duration-200;
 }
 
 .modal-actions {
@@ -1088,11 +1226,19 @@ onMounted(() => {
 }
 
 .btn-secondary {
-  @apply flex-1 bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors;
+  @apply flex-1 px-6 py-3 rounded-xl;
+  @apply bg-white/10 text-white/80 font-medium;
+  @apply hover:bg-white/20 hover:text-white;
+  @apply transition-all duration-200;
 }
 
 .btn-primary {
-  @apply flex-1 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg transition-colors;
+  @apply flex-1 px-6 py-3 rounded-xl;
+  @apply bg-gradient-to-r from-blue-500 to-blue-600;
+  @apply text-white font-semibold;
+  @apply hover:from-blue-600 hover:to-blue-700;
+  @apply transition-all duration-200;
+  @apply shadow-lg shadow-blue-500/25;
 }
 
 .data-actions {
@@ -1101,7 +1247,7 @@ onMounted(() => {
 
 .action-card {
   @apply flex items-center justify-between;
-  @apply bg-white/10 backdrop-blur-sm rounded-2xl;
+  @apply bg-white/10 rounded-lg;
   @apply border border-white/20;
   @apply p-6;
 }
@@ -1124,27 +1270,26 @@ onMounted(() => {
 
 .action-btn {
   @apply flex items-center space-x-2 px-6 py-3;
-  @apply rounded-xl font-medium;
-  @apply transition-all duration-300;
+  @apply rounded-lg font-medium;
   @apply cursor-pointer;
 }
 
 .action-btn.primary {
-  @apply bg-purple-500/20 hover:bg-purple-500/30;
+  @apply bg-purple-500/20;
   @apply border border-purple-500/30;
-  @apply text-purple-300 hover:text-purple-200;
+  @apply text-purple-300;
 }
 
 .action-btn.secondary {
-  @apply bg-blue-500/20 hover:bg-blue-500/30;
+  @apply bg-blue-500/20;
   @apply border border-blue-500/30;
-  @apply text-blue-300 hover:text-blue-200;
+  @apply text-blue-300;
 }
 
 .action-btn.danger {
-  @apply bg-red-500/20 hover:bg-red-500/30;
+  @apply bg-red-500/20;
   @apply border border-red-500/30;
-  @apply text-red-300 hover:text-red-200;
+  @apply text-red-300;
 }
 
 .data-stats {
@@ -1160,7 +1305,7 @@ onMounted(() => {
 }
 
 .stat-item {
-  @apply bg-white/10 backdrop-blur-sm rounded-xl;
+  @apply bg-white/10 rounded-lg;
   @apply border border-white/20;
   @apply p-4 text-center;
 }
@@ -1192,8 +1337,10 @@ onMounted(() => {
   }
   
   .stats-grid {
-    @apply grid-cols-2;
-  }
+  @apply grid-cols-2;
+}
+
+
 }
 
 /* 滚动条样式 */

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据持久化测试</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .btn-primary { background: linear-gradient(45deg, #ff6b6b, #ee5a24); color: white; }
+        .btn-success { background: linear-gradient(45deg, #00d2d3, #54a0ff); color: white; }
+        .btn-warning { background: linear-gradient(45deg, #f39c12, #e67e22); color: white; }
+        .btn-info { background: linear-gradient(45deg, #9b59b6, #8e44ad); color: white; }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        .result-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: pre-wrap;
+        }
+        .data-display {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .app-link {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #a55eea, #26de81);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        .app-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-success { background: #2ecc71; }
+        .status-error { background: #e74c3c; }
+        .status-warning { background: #f39c12; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💾 数据持久化测试</h1>
+            <p>测试localStorage的保存、加载和同步功能</p>
+        </div>
+        
+        <div class="test-section">
+            <h3><span class="status-indicator status-success"></span>🧪 基础持久化测试</h3>
+            <div class="test-grid">
+                <button class="btn btn-primary" onclick="testBasicStorage()">基础存储测试</button>
+                <button class="btn btn-success" onclick="testWishlistStorage()">心愿列表存储</button>
+                <button class="btn btn-warning" onclick="testDataIntegrity()">数据完整性测试</button>
+                <button class="btn btn-info" onclick="testStorageCapacity()">存储容量测试</button>
+            </div>
+            <div id="basic-results" class="result-area">点击按钮开始测试...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3><span class="status-indicator status-warning"></span>🔄 数据同步测试</h3>
+            <div class="test-grid">
+                <button class="btn btn-primary" onclick="testCrossTabSync()">跨标签页同步</button>
+                <button class="btn btn-success" onclick="testDataReload()">页面重载测试</button>
+                <button class="btn btn-warning" onclick="testErrorRecovery()">错误恢复测试</button>
+                <button class="btn btn-info" onclick="simulateAppUsage()">模拟应用使用</button>
+            </div>
+            <div id="sync-results" class="result-area">点击按钮开始测试...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3><span class="status-indicator status-success"></span>📊 当前存储状态</h3>
+            <div class="test-grid">
+                <button class="btn btn-info" onclick="displayCurrentData()">显示当前数据</button>
+                <button class="btn btn-warning" onclick="analyzeStorage()">存储分析</button>
+                <button class="btn btn-primary" onclick="exportData()">导出数据</button>
+                <button class="btn btn-success" onclick="clearAllData()">清空所有数据</button>
+            </div>
+            <div id="storage-status" class="result-area">点击按钮查看存储状态...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔗 应用链接</h3>
+            <a href="http://localhost:5173/#/settings?tab=wishlist" target="_blank" class="app-link">💝 心愿管理页面</a>
+            <a href="http://localhost:5173" target="_blank" class="app-link">🏠 应用主页</a>
+        </div>
+    </div>
+
+    <script>
+        function log(message, targetId = 'basic-results') {
+            const timestamp = new Date().toLocaleTimeString();
+            const resultArea = document.getElementById(targetId);
+            resultArea.textContent += `[${timestamp}] ${message}\n`;
+            resultArea.scrollTop = resultArea.scrollHeight;
+            console.log(message);
+        }
+        
+        function clearLog(targetId) {
+            document.getElementById(targetId).textContent = '';
+        }
+        
+        // 基础存储测试
+        function testBasicStorage() {
+            clearLog('basic-results');
+            log('🚀 开始基础存储测试...', 'basic-results');
+            
+            try {
+                // 测试基本读写
+                const testKey = 'test-storage-' + Date.now();
+                const testValue = { message: 'Hello Storage', timestamp: Date.now() };
+                
+                localStorage.setItem(testKey, JSON.stringify(testValue));
+                const retrieved = JSON.parse(localStorage.getItem(testKey));
+                
+                if (retrieved && retrieved.message === testValue.message) {
+                    log('✅ 基础读写测试通过', 'basic-results');
+                } else {
+                    log('❌ 基础读写测试失败', 'basic-results');
+                }
+                
+                // 清理测试数据
+                localStorage.removeItem(testKey);
+                
+                // 测试存储可用性
+                if (typeof Storage !== 'undefined') {
+                    log('✅ localStorage 可用', 'basic-results');
+                } else {
+                    log('❌ localStorage 不可用', 'basic-results');
+                }
+                
+                log('🎉 基础存储测试完成', 'basic-results');
+                
+            } catch (error) {
+                log(`❌ 基础存储测试失败: ${error.message}`, 'basic-results');
+            }
+        }
+        
+        // 心愿列表存储测试
+        function testWishlistStorage() {
+            log('\n🎯 开始心愿列表存储测试...', 'basic-results');
+            
+            try {
+                // 创建测试心愿数据
+                const testWishlist = [
+                    {
+                        id: 'persist-test-1',
+                        name: '持久化测试心愿1',
+                        description: '测试数据持久化功能',
+                        price: 99.99,
+                        category: '测试',
+                        priority: 'high',
+                        tags: ['测试', '持久化'],
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    },
+                    {
+                        id: 'persist-test-2',
+                        name: '持久化测试心愿2',
+                        description: '验证复杂数据结构存储',
+                        price: 199.99,
+                        category: '测试',
+                        priority: 'medium',
+                        tags: ['测试', '验证', '复杂数据'],
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    }
+                ];
+                
+                // 保存到localStorage
+                localStorage.setItem('wishlist', JSON.stringify(testWishlist));
+                log('✅ 心愿列表数据已保存', 'basic-results');
+                
+                // 立即读取验证
+                const savedWishlist = JSON.parse(localStorage.getItem('wishlist'));
+                
+                if (savedWishlist && savedWishlist.length === testWishlist.length) {
+                    log('✅ 心愿列表数据读取成功', 'basic-results');
+                    log(`📝 保存了 ${savedWishlist.length} 个心愿`, 'basic-results');
+                    
+                    // 验证数据完整性
+                    const firstWish = savedWishlist[0];
+                    if (firstWish.name === testWishlist[0].name && 
+                        firstWish.price === testWishlist[0].price) {
+                        log('✅ 数据完整性验证通过', 'basic-results');
+                    } else {
+                        log('❌ 数据完整性验证失败', 'basic-results');
+                    }
+                } else {
+                    log('❌ 心愿列表数据读取失败', 'basic-results');
+                }
+                
+            } catch (error) {
+                log(`❌ 心愿列表存储测试失败: ${error.message}`, 'basic-results');
+            }
+        }
+        
+        // 数据完整性测试
+        function testDataIntegrity() {
+            log('\n🔍 开始数据完整性测试...', 'basic-results');
+            
+            try {
+                const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+                
+                if (wishlist.length === 0) {
+                    log('⚠️ 没有找到心愿数据，请先运行心愿列表存储测试', 'basic-results');
+                    return;
+                }
+                
+                let integrityScore = 0;
+                let totalChecks = 0;
+                
+                wishlist.forEach((wish, index) => {
+                    totalChecks += 6; // 6个必要字段检查
+                    
+                    if (wish.id) integrityScore++;
+                    if (wish.name) integrityScore++;
+                    if (typeof wish.price === 'number') integrityScore++;
+                    if (wish.priority) integrityScore++;
+                    if (wish.createdAt) integrityScore++;
+                    if (wish.updatedAt) integrityScore++;
+                });
+                
+                const integrityPercentage = (integrityScore / totalChecks * 100).toFixed(1);
+                log(`📊 数据完整性: ${integrityPercentage}% (${integrityScore}/${totalChecks})`, 'basic-results');
+                
+                if (integrityPercentage >= 90) {
+                    log('✅ 数据完整性测试通过', 'basic-results');
+                } else {
+                    log('⚠️ 数据完整性需要改进', 'basic-results');
+                }
+                
+            } catch (error) {
+                log(`❌ 数据完整性测试失败: ${error.message}`, 'basic-results');
+            }
+        }
+        
+        // 存储容量测试
+        function testStorageCapacity() {
+            log('\n📏 开始存储容量测试...', 'basic-results');
+            
+            try {
+                // 计算当前使用的存储空间
+                let totalSize = 0;
+                for (let key in localStorage) {
+                    if (localStorage.hasOwnProperty(key)) {
+                        totalSize += localStorage[key].length + key.length;
+                    }
+                }
+                
+                const sizeInKB = (totalSize / 1024).toFixed(2);
+                log(`📊 当前存储使用: ${sizeInKB} KB`, 'basic-results');
+                
+                // 估算心愿列表大小
+                const wishlist = localStorage.getItem('wishlist');
+                if (wishlist) {
+                    const wishlistSize = (wishlist.length / 1024).toFixed(2);
+                    log(`📝 心愿列表大小: ${wishlistSize} KB`, 'basic-results');
+                }
+                
+                // 检查存储限制（通常5-10MB）
+                if (totalSize < 1024 * 1024) { // 1MB
+                    log('✅ 存储使用量正常', 'basic-results');
+                } else {
+                    log('⚠️ 存储使用量较高', 'basic-results');
+                }
+                
+            } catch (error) {
+                log(`❌ 存储容量测试失败: ${error.message}`, 'basic-results');
+            }
+        }
+        
+        // 跨标签页同步测试
+        function testCrossTabSync() {
+            clearLog('sync-results');
+            log('🔄 开始跨标签页同步测试...', 'sync-results');
+            
+            try {
+                // 监听storage事件
+                const storageListener = (e) => {
+                    if (e.key === 'wishlist') {
+                        log('✅ 检测到跨标签页数据同步', 'sync-results');
+                        log(`📝 同步的数据: ${e.newValue ? '有数据' : '数据被清空'}`, 'sync-results');
+                    }
+                };
+                
+                window.addEventListener('storage', storageListener);
+                
+                // 创建测试数据并保存
+                const syncTestData = {
+                    id: 'sync-test-' + Date.now(),
+                    name: '同步测试心愿',
+                    timestamp: Date.now()
+                };
+                
+                const currentWishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+                currentWishlist.push(syncTestData);
+                localStorage.setItem('wishlist', JSON.stringify(currentWishlist));
+                
+                log('📝 已添加同步测试数据', 'sync-results');
+                log('💡 请在另一个标签页中打开此页面查看同步效果', 'sync-results');
+                
+                // 5秒后移除监听器
+                setTimeout(() => {
+                    window.removeEventListener('storage', storageListener);
+                    log('🔚 同步测试监听已结束', 'sync-results');
+                }, 5000);
+                
+            } catch (error) {
+                log(`❌ 跨标签页同步测试失败: ${error.message}`, 'sync-results');
+            }
+        }
+        
+        // 页面重载测试
+        function testDataReload() {
+            log('\n🔄 开始页面重载测试...', 'sync-results');
+            
+            try {
+                // 保存重载测试标记
+                const reloadTestData = {
+                    testId: 'reload-test-' + Date.now(),
+                    timestamp: Date.now(),
+                    message: '页面重载测试数据'
+                };
+                
+                localStorage.setItem('reload-test', JSON.stringify(reloadTestData));
+                log('📝 已保存重载测试数据', 'sync-results');
+                
+                // 检查是否有之前的重载测试数据
+                const previousTest = localStorage.getItem('reload-test');
+                if (previousTest) {
+                    const testData = JSON.parse(previousTest);
+                    log('✅ 发现之前的重载测试数据', 'sync-results');
+                    log(`📝 测试ID: ${testData.testId}`, 'sync-results');
+                    log(`📝 时间戳: ${new Date(testData.timestamp).toLocaleString()}`, 'sync-results');
+                }
+                
+                log('💡 可以刷新页面测试数据持久性', 'sync-results');
+                
+            } catch (error) {
+                log(`❌ 页面重载测试失败: ${error.message}`, 'sync-results');
+            }
+        }
+        
+        // 错误恢复测试
+        function testErrorRecovery() {
+            log('\n🛠️ 开始错误恢复测试...', 'sync-results');
+            
+            try {
+                // 模拟损坏的数据
+                localStorage.setItem('corrupted-data', 'invalid json {');
+                
+                // 尝试读取损坏的数据
+                try {
+                    JSON.parse(localStorage.getItem('corrupted-data'));
+                    log('❌ 应该检测到JSON解析错误', 'sync-results');
+                } catch (parseError) {
+                    log('✅ 成功检测到数据损坏', 'sync-results');
+                    log('🛠️ 正在清理损坏的数据...', 'sync-results');
+                    localStorage.removeItem('corrupted-data');
+                    log('✅ 损坏数据已清理', 'sync-results');
+                }
+                
+                // 测试心愿列表的错误恢复
+                const wishlist = localStorage.getItem('wishlist');
+                if (wishlist) {
+                    try {
+                        const parsed = JSON.parse(wishlist);
+                        if (Array.isArray(parsed)) {
+                            log('✅ 心愿列表数据格式正确', 'sync-results');
+                        } else {
+                            log('⚠️ 心愿列表数据格式异常', 'sync-results');
+                        }
+                    } catch (error) {
+                        log('❌ 心愿列表数据损坏，需要重置', 'sync-results');
+                        localStorage.setItem('wishlist', '[]');
+                        log('🛠️ 已重置心愿列表为空数组', 'sync-results');
+                    }
+                }
+                
+            } catch (error) {
+                log(`❌ 错误恢复测试失败: ${error.message}`, 'sync-results');
+            }
+        }
+        
+        // 模拟应用使用
+        function simulateAppUsage() {
+            log('\n🎮 开始模拟应用使用...', 'sync-results');
+            
+            try {
+                let operationCount = 0;
+                const maxOperations = 10;
+                
+                const simulateOperation = () => {
+                    if (operationCount >= maxOperations) {
+                        log('🎉 应用使用模拟完成', 'sync-results');
+                        return;
+                    }
+                    
+                    const operations = ['add', 'edit', 'delete', 'read'];
+                    const operation = operations[Math.floor(Math.random() * operations.length)];
+                    
+                    const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+                    
+                    switch (operation) {
+                        case 'add':
+                            const newWish = {
+                                id: 'sim-' + Date.now(),
+                                name: `模拟心愿 ${operationCount + 1}`,
+                                price: Math.floor(Math.random() * 1000) + 10,
+                                priority: ['low', 'medium', 'high'][Math.floor(Math.random() * 3)],
+                                createdAt: new Date().toISOString(),
+                                updatedAt: new Date().toISOString()
+                            };
+                            wishlist.push(newWish);
+                            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                            log(`➕ 添加心愿: ${newWish.name}`, 'sync-results');
+                            break;
+                            
+                        case 'edit':
+                            if (wishlist.length > 0) {
+                                const index = Math.floor(Math.random() * wishlist.length);
+                                wishlist[index].name += ' (已编辑)';
+                                wishlist[index].updatedAt = new Date().toISOString();
+                                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                                log(`✏️ 编辑心愿: ${wishlist[index].name}`, 'sync-results');
+                            }
+                            break;
+                            
+                        case 'delete':
+                            if (wishlist.length > 0) {
+                                const index = Math.floor(Math.random() * wishlist.length);
+                                const deletedWish = wishlist.splice(index, 1)[0];
+                                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                                log(`🗑️ 删除心愿: ${deletedWish.name}`, 'sync-results');
+                            }
+                            break;
+                            
+                        case 'read':
+                            log(`📖 读取心愿列表: ${wishlist.length} 个心愿`, 'sync-results');
+                            break;
+                    }
+                    
+                    operationCount++;
+                    setTimeout(simulateOperation, 500);
+                };
+                
+                simulateOperation();
+                
+            } catch (error) {
+                log(`❌ 应用使用模拟失败: ${error.message}`, 'sync-results');
+            }
+        }
+        
+        // 显示当前数据
+        function displayCurrentData() {
+            clearLog('storage-status');
+            log('📊 当前存储数据状态:', 'storage-status');
+            
+            try {
+                // 显示所有localStorage键
+                const keys = Object.keys(localStorage);
+                log(`📝 存储键数量: ${keys.length}`, 'storage-status');
+                
+                keys.forEach(key => {
+                    const value = localStorage.getItem(key);
+                    const size = (value.length / 1024).toFixed(2);
+                    log(`🔑 ${key}: ${size} KB`, 'storage-status');
+                });
+                
+                // 详细显示心愿列表
+                const wishlist = localStorage.getItem('wishlist');
+                if (wishlist) {
+                    const wishes = JSON.parse(wishlist);
+                    log(`\n💝 心愿列表详情:`, 'storage-status');
+                    log(`📝 心愿数量: ${wishes.length}`, 'storage-status');
+                    
+                    wishes.forEach((wish, index) => {
+                        log(`${index + 1}. ${wish.name} - ¥${wish.price} (${wish.priority})`, 'storage-status');
+                    });
+                }
+                
+            } catch (error) {
+                log(`❌ 显示数据失败: ${error.message}`, 'storage-status');
+            }
+        }
+        
+        // 存储分析
+        function analyzeStorage() {
+            log('\n🔍 存储分析报告:', 'storage-status');
+            
+            try {
+                const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+                
+                if (wishlist.length === 0) {
+                    log('📝 心愿列表为空', 'storage-status');
+                    return;
+                }
+                
+                // 统计分析
+                const priorities = { low: 0, medium: 0, high: 0 };
+                let totalPrice = 0;
+                let oldestWish = null;
+                let newestWish = null;
+                
+                wishlist.forEach(wish => {
+                    if (priorities[wish.priority] !== undefined) {
+                        priorities[wish.priority]++;
+                    }
+                    
+                    totalPrice += wish.price || 0;
+                    
+                    const createdAt = new Date(wish.createdAt);
+                    if (!oldestWish || createdAt < new Date(oldestWish.createdAt)) {
+                        oldestWish = wish;
+                    }
+                    if (!newestWish || createdAt > new Date(newestWish.createdAt)) {
+                        newestWish = wish;
+                    }
+                });
+                
+                log(`📊 优先级分布:`, 'storage-status');
+                log(`  🔴 高优先级: ${priorities.high}`, 'storage-status');
+                log(`  🟡 中优先级: ${priorities.medium}`, 'storage-status');
+                log(`  🟢 低优先级: ${priorities.low}`, 'storage-status');
+                
+                log(`💰 总价值: ¥${totalPrice.toFixed(2)}`, 'storage-status');
+                log(`💰 平均价格: ¥${(totalPrice / wishlist.length).toFixed(2)}`, 'storage-status');
+                
+                if (oldestWish) {
+                    log(`⏰ 最早心愿: ${oldestWish.name} (${new Date(oldestWish.createdAt).toLocaleDateString()})`, 'storage-status');
+                }
+                if (newestWish) {
+                    log(`🆕 最新心愿: ${newestWish.name} (${new Date(newestWish.createdAt).toLocaleDateString()})`, 'storage-status');
+                }
+                
+            } catch (error) {
+                log(`❌ 存储分析失败: ${error.message}`, 'storage-status');
+            }
+        }
+        
+        // 导出数据
+        function exportData() {
+            log('\n📤 导出数据:', 'storage-status');
+            
+            try {
+                const exportData = {};
+                
+                // 导出所有localStorage数据
+                for (let key in localStorage) {
+                    if (localStorage.hasOwnProperty(key)) {
+                        exportData[key] = localStorage.getItem(key);
+                    }
+                }
+                
+                const dataStr = JSON.stringify(exportData, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nosmoking-data-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                
+                URL.revokeObjectURL(url);
+                
+                log('✅ 数据导出成功', 'storage-status');
+                log(`📝 导出文件大小: ${(dataStr.length / 1024).toFixed(2)} KB`, 'storage-status');
+                
+            } catch (error) {
+                log(`❌ 数据导出失败: ${error.message}`, 'storage-status');
+            }
+        }
+        
+        // 清空所有数据
+        function clearAllData() {
+            if (confirm('确定要清空所有存储数据吗？此操作不可恢复！')) {
+                log('\n🧹 清空所有数据:', 'storage-status');
+                
+                try {
+                    const keyCount = localStorage.length;
+                    localStorage.clear();
+                    log(`✅ 已清空 ${keyCount} 个存储项`, 'storage-status');
+                    log('🔄 页面将在3秒后刷新...', 'storage-status');
+                    
+                    setTimeout(() => {
+                        location.reload();
+                    }, 3000);
+                    
+                } catch (error) {
+                    log(`❌ 清空数据失败: ${error.message}`, 'storage-status');
+                }
+            }
+        }
+        
+        // 页面加载完成
+        window.addEventListener('load', function() {
+            log('🚀 数据持久化测试页面已加载', 'basic-results');
+            
+            // 检查是否有重载测试数据
+            const reloadTest = localStorage.getItem('reload-test');
+            if (reloadTest) {
+                try {
+                    const testData = JSON.parse(reloadTest);
+                    log('✅ 检测到页面重载测试数据，数据持久化正常', 'basic-results');
+                } catch (error) {
+                    log('⚠️ 重载测试数据格式异常', 'basic-results');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

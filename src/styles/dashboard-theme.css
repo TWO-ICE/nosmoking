@@ -1,0 +1,189 @@
+/* 极简配色方案 - 统一简洁设计 */
+:root {
+  /* 统一背景色系 */
+  --bg-primary: #1a1a1a;        /* 主背景 - 深灰 */
+  --bg-secondary: #2a2a2a;      /* 卡片背景 - 统一灰色 */
+  --bg-tertiary: #2a2a2a;       /* 统一卡片背景 */
+  
+  /* 简洁文字颜色 */
+  --text-primary: #ffffff;      /* 主要文字 - 纯白 */
+  --text-secondary: #cccccc;    /* 次要文字 - 浅灰 */
+  --text-muted: #999999;        /* 辅助文字 - 中灰 */
+  
+  /* 统一边框 */
+  --border-primary: #404040;    /* 统一边框色 */
+  
+  /* 简化阴影 */
+  --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 基础卡片样式 - 极简设计 */
+.dashboard-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-soft);
+}
+
+/* 文字层次 */
+.text-primary {
+  color: var(--text-primary) !important;
+}
+
+.text-secondary {
+  color: var(--text-secondary) !important;
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* 数据展示 */
+.data-value {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+
+.data-label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* 图标颜色统一 */
+.icon-primary {
+  color: var(--accent-blue);
+}
+
+.icon-success {
+  color: var(--accent-green);
+}
+
+.icon-warning {
+  color: var(--accent-orange);
+}
+
+.icon-info {
+  color: var(--accent-purple);
+}
+
+/* 按钮样式 - 极简设计 */
+.btn-primary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-primary);
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-primary);
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* 进度条 - 极简设计 */
+.progress-bar {
+  background: var(--bg-primary);
+  border-radius: 4px;
+  border: 1px solid var(--border-primary);
+}
+
+.progress-fill {
+  background: var(--text-secondary);
+  height: 100%;
+}
+
+/* 统计卡片 - 极简设计 */
+.stat-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.stat-value {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.stat-label {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* 模块标题 */
+.module-title {
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 表格样式 - 极简设计 */
+.table-header {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.table-row {
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.table-cell {
+  color: var(--text-primary);
+  padding: 16px 20px;
+}
+
+/* 移除所有动画和特效 */
+
+/* 输入框样式 - 极简设计 */
+.input-field {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--text-secondary);
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+/* 标签样式 - 极简设计 */
+.tag {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid var(--border-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

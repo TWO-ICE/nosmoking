@@ -251,34 +251,24 @@ onMounted(() => {
 
 .money-card {
   @apply flex flex-col items-center;
-  @apply bg-gradient-to-br from-green-500/20 to-emerald-600/20;
-  @apply backdrop-blur-md rounded-3xl;
-  @apply border border-green-400/30;
+  background: var(--bg-secondary);
+  @apply rounded-lg;
+  @apply border border-white/20;
   @apply p-8 min-w-[200px];
-  @apply shadow-2xl;
-  transition: all 0.3s ease;
-}
-
-.money-card:hover {
-  @apply border-green-400/50;
-  transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 20px 40px rgba(34, 197, 94, 0.2);
 }
 
 .money-icon {
-  @apply text-green-400 mb-4;
+  @apply text-white mb-4;
 }
 
 .money-value {
   @apply text-5xl md:text-6xl font-bold;
-  @apply text-transparent bg-clip-text;
-  @apply bg-gradient-to-r from-green-400 via-emerald-500 to-teal-400;
+  @apply text-white;
   font-family: 'JetBrains Mono', 'Consolas', monospace;
-  text-shadow: 0 0 30px rgba(34, 197, 94, 0.6);
 }
 
 .money-label {
-  @apply text-lg text-green-300 mt-2 font-medium;
+  @apply text-lg text-white mt-2 font-medium;
 }
 
 .detailed-stats {
@@ -287,21 +277,14 @@ onMounted(() => {
 
 .stat-card {
   @apply flex items-center;
-  @apply bg-white/10 backdrop-blur-md rounded-2xl;
+  background: var(--bg-secondary);
+  @apply rounded-lg;
   @apply border border-white/20;
   @apply p-6;
-  @apply shadow-lg;
-  transition: all 0.3s ease;
-}
-
-.stat-card:hover {
-  @apply bg-white/15 border-white/30;
-  @apply shadow-xl;
-  transform: translateY(-2px);
 }
 
 .stat-icon {
-  @apply text-cyan-400 mr-4;
+  @apply text-white mr-4;
 }
 
 .stat-content {
@@ -310,18 +293,18 @@ onMounted(() => {
 
 .stat-value {
   @apply text-2xl md:text-3xl font-bold;
-  @apply text-transparent bg-clip-text;
-  @apply bg-gradient-to-r from-cyan-400 to-blue-500;
+  @apply text-white;
   font-family: 'JetBrains Mono', 'Consolas', monospace;
 }
 
 .stat-label {
-  @apply text-sm text-gray-300 mt-1;
+  @apply text-sm text-white mt-1;
 }
 
 .savings-trend {
-  @apply bg-white/5 backdrop-blur-sm rounded-2xl;
-  @apply border border-white/10;
+  background: var(--bg-secondary);
+  @apply rounded-lg;
+  @apply border border-white/20;
   @apply p-6;
 }
 
@@ -342,15 +325,9 @@ onMounted(() => {
 }
 
 .trend-point {
-  @apply absolute w-3 h-3 bg-gradient-to-r from-green-400 to-emerald-500;
-  @apply rounded-full shadow-lg;
+  @apply absolute w-3 h-3 bg-white;
+  @apply rounded-full;
   @apply cursor-pointer;
-  transition: all 0.3s ease;
-}
-
-.trend-point:hover {
-  @apply scale-150;
-  box-shadow: 0 0 20px rgba(34, 197, 94, 0.8);
 }
 
 /* 响应式设计 */
@@ -372,17 +349,5 @@ onMounted(() => {
   }
 }
 
-/* 发光动画 */
-@keyframes money-glow {
-  0%, 100% {
-    text-shadow: 0 0 30px rgba(34, 197, 94, 0.6);
-  }
-  50% {
-    text-shadow: 0 0 40px rgba(34, 197, 94, 0.9), 0 0 60px rgba(34, 197, 94, 0.7);
-  }
-}
 
-.money-value {
-  animation: money-glow 4s ease-in-out infinite;
-}
 </style>

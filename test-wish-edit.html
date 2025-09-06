@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心愿编辑功能测试</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(45deg, #00d2d3, #54a0ff);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        .result-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: pre-wrap;
+        }
+        .app-link {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #a55eea, #26de81);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        .app-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 心愿编辑功能测试</h1>
+            <p>测试心愿的编辑和更新功能</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 测试步骤</h3>
+            <button class="btn btn-primary" onclick="setupTestData()">1. 设置测试数据</button>
+            <button class="btn btn-success" onclick="testEditFunctionality()">2. 测试编辑功能</button>
+            <button class="btn btn-primary" onclick="verifyResults()">3. 验证结果</button>
+            <button class="btn btn-success" onclick="cleanupTest()">4. 清理测试数据</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 测试结果</h3>
+            <div id="test-results" class="result-area">点击按钮开始测试...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔗 应用链接</h3>
+            <a href="http://localhost:5173/#/settings?tab=wishlist" target="_blank" class="app-link">💝 打开心愿管理页面</a>
+        </div>
+    </div>
+
+    <script>
+        const resultArea = document.getElementById('test-results');
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            resultArea.textContent += `[${timestamp}] ${message}\n`;
+            resultArea.scrollTop = resultArea.scrollHeight;
+            console.log(message);
+        }
+        
+        function setupTestData() {
+            log('🚀 开始设置测试数据...');
+            
+            try {
+                // 创建测试心愿数据
+                const testWishes = [
+                    {
+                        id: 'test-wish-1',
+                        name: '测试心愿1',
+                        description: '这是第一个测试心愿',
+                        price: 100,
+                        category: '测试分类',
+                        priority: 'medium',
+                        tags: ['测试', '功能'],
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    },
+                    {
+                        id: 'test-wish-2',
+                        name: '测试心愿2',
+                        description: '这是第二个测试心愿',
+                        price: 200,
+                        category: '测试分类',
+                        priority: 'high',
+                        tags: ['测试', '编辑'],
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    }
+                ];
+                
+                localStorage.setItem('wishlist', JSON.stringify(testWishes));
+                log('✅ 测试数据设置成功');
+                log(`📝 创建了 ${testWishes.length} 个测试心愿`);
+                
+            } catch (error) {
+                log(`❌ 设置测试数据失败: ${error.message}`);
+            }
+        }
+        
+        function testEditFunctionality() {
+            log('🔧 开始测试编辑功能...');
+            
+            try {
+                // 获取现有数据
+                const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+                
+                if (wishlist.length === 0) {
+                    log('⚠️ 没有找到测试数据，请先设置测试数据');
+                    return;
+                }
+                
+                // 模拟编辑第一个心愿
+                const wishToEdit = wishlist[0];
+                log(`📝 正在编辑心愿: ${wishToEdit.name}`);
+                
+                // 模拟编辑操作
+                const updatedWishData = {
+                    name: '已编辑的测试心愿1',
+                    description: '这是编辑后的描述',
+                    price: 150,
+                    category: '编辑后分类',
+                    priority: 'high',
+                    tags: ['编辑', '测试', '更新']
+                };
+                
+                // 查找并更新心愿
+                const index = wishlist.findIndex(item => item.id === wishToEdit.id);
+                if (index > -1) {
+                    wishlist[index] = {
+                        ...wishlist[index],
+                        ...updatedWishData,
+                        updatedAt: new Date().toISOString()
+                    };
+                    
+                    localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                    log('✅ 心愿编辑成功');
+                    log(`📝 更新内容: ${JSON.stringify(updatedWishData, null, 2)}`);
+                } else {
+                    log('❌ 未找到要编辑的心愿');
+                }
+                
+            } catch (error) {
+                log(`❌ 编辑功能测试失败: ${error.message}`);
+            }
+        }
+        
+        function verifyResults() {
+            log('🔍 开始验证编辑结果...');
+            
+            try {
+                const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+                
+                if (wishlist.length === 0) {
+                    log('⚠️ 没有找到数据');
+                    return;
+                }
+                
+                // 验证编辑结果
+                const editedWish = wishlist.find(wish => wish.id === 'test-wish-1');
+                
+                if (editedWish) {
+                    log('✅ 找到编辑后的心愿');
+                    log(`📝 心愿名称: ${editedWish.name}`);
+                    log(`📝 心愿描述: ${editedWish.description}`);
+                    log(`📝 心愿价格: ${editedWish.price}`);
+                    log(`📝 心愿分类: ${editedWish.category}`);
+                    log(`📝 心愿优先级: ${editedWish.priority}`);
+                    log(`📝 心愿标签: ${editedWish.tags.join(', ')}`);
+                    log(`📝 更新时间: ${editedWish.updatedAt}`);
+                    
+                    // 验证是否正确更新
+                    if (editedWish.name === '已编辑的测试心愿1' && 
+                        editedWish.price === 150 && 
+                        editedWish.priority === 'high') {
+                        log('🎉 编辑功能验证通过！');
+                    } else {
+                        log('❌ 编辑功能验证失败，数据未正确更新');
+                    }
+                } else {
+                    log('❌ 未找到编辑后的心愿');
+                }
+                
+            } catch (error) {
+                log(`❌ 验证结果失败: ${error.message}`);
+            }
+        }
+        
+        function cleanupTest() {
+            log('🧹 开始清理测试数据...');
+            
+            try {
+                // 移除测试数据
+                const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+                const cleanedWishlist = wishlist.filter(wish => !wish.id.startsWith('test-wish-'));
+                
+                localStorage.setItem('wishlist', JSON.stringify(cleanedWishlist));
+                log('✅ 测试数据清理完成');
+                log(`📝 剩余心愿数量: ${cleanedWishlist.length}`);
+                
+            } catch (error) {
+                log(`❌ 清理测试数据失败: ${error.message}`);
+            }
+        }
+        
+        // 页面加载完成
+        window.addEventListener('load', function() {
+            log('🚀 心愿编辑功能测试页面已加载');
+            log('💡 请按顺序点击按钮进行测试');
+        });
+    </script>
+</body>
+</html>

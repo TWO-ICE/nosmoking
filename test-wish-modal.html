@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心愿功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-title {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 3px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>心愿功能测试页面</h1>
+        
+        <div class="test-section">
+            <h3 class="test-title">1. localStorage 功能测试</h3>
+            <button class="test-button" onclick="testLocalStorage()">测试 localStorage</button>
+            <div id="localStorage-result" class="test-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3 class="test-title">2. 心愿数据结构测试</h3>
+            <button class="test-button" onclick="testWishDataStructure()">测试数据结构</button>
+            <div id="dataStructure-result" class="test-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3 class="test-title">3. 心愿CRUD操作测试</h3>
+            <button class="test-button" onclick="testWishCRUD()">测试CRUD操作</button>
+            <div id="crud-result" class="test-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3 class="test-title">4. 应用页面导航测试</h3>
+            <button class="test-button" onclick="testNavigation()">测试页面导航</button>
+            <div id="navigation-result" class="test-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3 class="test-title">5. 运行所有测试</h3>
+            <button class="test-button" onclick="runAllTests()">运行所有测试</button>
+            <div id="all-tests-result" class="test-result"></div>
+        </div>
+    </div>
+
+    <script>
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message;
+            element.className = `test-result ${type}`;
+        }
+        
+        function testLocalStorage() {
+            try {
+                // 测试localStorage可用性
+                const testKey = 'test-key';
+                const testValue = 'test-value';
+                
+                localStorage.setItem(testKey, testValue);
+                const retrieved = localStorage.getItem(testKey);
+                localStorage.removeItem(testKey);
+                
+                if (retrieved === testValue) {
+                    showResult('localStorage-result', '✅ localStorage 功能正常', 'success');
+                    return true;
+                } else {
+                    showResult('localStorage-result', '❌ localStorage 读写失败', 'error');
+                    return false;
+                }
+            } catch (error) {
+                showResult('localStorage-result', `❌ localStorage 错误: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        function testWishDataStructure() {
+            try {
+                const wishData = {
+                    id: Date.now().toString(),
+                    name: '测试心愿',
+                    description: '这是一个测试心愿',
+                    price: 100,
+                    category: '电子产品',
+                    priority: 'medium',
+                    tags: ['测试', '功能'],
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                // 验证必要字段
+                const requiredFields = ['id', 'name', 'price', 'priority', 'createdAt', 'updatedAt'];
+                const missingFields = requiredFields.filter(field => !wishData[field]);
+                
+                if (missingFields.length === 0) {
+                    showResult('dataStructure-result', `✅ 心愿数据结构正确<br>数据: ${JSON.stringify(wishData, null, 2)}`, 'success');
+                    return true;
+                } else {
+                    showResult('dataStructure-result', `❌ 缺少必要字段: ${missingFields.join(', ')}`, 'error');
+                    return false;
+                }
+            } catch (error) {
+                showResult('dataStructure-result', `❌ 数据结构测试错误: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        function testWishCRUD() {
+            try {
+                // 清空现有数据
+                localStorage.removeItem('wishlist');
+                
+                // 创建测试心愿
+                const testWish = {
+                    id: Date.now().toString(),
+                    name: '测试心愿',
+                    description: '这是一个测试心愿',
+                    price: 100,
+                    category: '电子产品',
+                    priority: 'medium',
+                    tags: ['测试', '功能'],
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                let wishlist = [];
+                
+                // 测试添加 (Create)
+                wishlist.push(testWish);
+                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                
+                // 测试读取 (Read)
+                const saved = JSON.parse(localStorage.getItem('wishlist'));
+                if (saved.length !== 1 || saved[0].name !== testWish.name) {
+                    throw new Error('读取失败');
+                }
+                
+                // 测试更新 (Update)
+                saved[0].name = '更新后的心愿';
+                saved[0].updatedAt = new Date().toISOString();
+                localStorage.setItem('wishlist', JSON.stringify(saved));
+                
+                const updated = JSON.parse(localStorage.getItem('wishlist'));
+                if (updated[0].name !== '更新后的心愿') {
+                    throw new Error('更新失败');
+                }
+                
+                // 测试删除 (Delete)
+                const filtered = updated.filter(item => item.id !== testWish.id);
+                localStorage.setItem('wishlist', JSON.stringify(filtered));
+                
+                const afterDelete = JSON.parse(localStorage.getItem('wishlist'));
+                if (afterDelete.length !== 0) {
+                    throw new Error('删除失败');
+                }
+                
+                showResult('crud-result', '✅ CRUD操作全部成功<br>✓ 创建<br>✓ 读取<br>✓ 更新<br>✓ 删除', 'success');
+                return true;
+                
+            } catch (error) {
+                showResult('crud-result', `❌ CRUD操作失败: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        function testNavigation() {
+            try {
+                // 检查当前页面是否可以访问应用
+                const currentUrl = window.location.href;
+                const appUrl = 'http://localhost:5173';
+                
+                if (currentUrl.includes('localhost:5173')) {
+                    showResult('navigation-result', `✅ 当前在开发服务器环境<br>URL: ${currentUrl}<br><a href="${appUrl}" target="_blank">打开应用主页</a><br><a href="${appUrl}/#/settings?tab=wishlist" target="_blank">打开心愿管理页面</a>`, 'success');
+                    return true;
+                } else {
+                    showResult('navigation-result', `ℹ️ 当前不在开发服务器环境<br>URL: ${currentUrl}<br><a href="${appUrl}" target="_blank">打开应用主页</a><br><a href="${appUrl}/#/settings?tab=wishlist" target="_blank">打开心愿管理页面</a>`, 'info');
+                    return true;
+                }
+            } catch (error) {
+                showResult('navigation-result', `❌ 导航测试错误: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        function runAllTests() {
+            const tests = [
+                { name: 'localStorage', func: testLocalStorage },
+                { name: '数据结构', func: testWishDataStructure },
+                { name: 'CRUD操作', func: testWishCRUD },
+                { name: '页面导航', func: testNavigation }
+            ];
+            
+            let results = [];
+            let allPassed = true;
+            
+            tests.forEach(test => {
+                const result = test.func();
+                results.push(`${result ? '✅' : '❌'} ${test.name}`);
+                if (!result) allPassed = false;
+            });
+            
+            const summary = allPassed ? '🎉 所有测试通过！' : '⚠️ 部分测试失败';
+            showResult('all-tests-result', `${summary}<br><br>${results.join('<br>')}`, allPassed ? 'success' : 'error');
+        }
+        
+        // 页面加载完成后自动运行基础测试
+        window.addEventListener('load', function() {
+            console.log('🚀 心愿功能测试页面已加载');
+            console.log('💡 点击按钮运行各项测试，或在控制台中调用测试函数');
+        });
+    </script>
+</body>
+</html>

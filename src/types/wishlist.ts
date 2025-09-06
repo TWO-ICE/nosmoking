@@ -9,6 +9,8 @@ export interface WishlistItem {
   updatedAt: string
   priority: 'low' | 'medium' | 'high'
   tags?: string[]
+  completed?: boolean
+  completedAt?: string
 }
 
 export interface WishlistProgress {
@@ -19,8 +21,16 @@ export interface WishlistProgress {
   canAfford: boolean
 }
 
+export interface MoneyStats {
+  totalSaved: number
+  totalSpent: number
+  balance: number
+}
+
 export interface WishlistStats {
   totalItems: number
+  completedItems: number
+  inProgressItems: number
   affordableItems: number
   totalValue: number
   totalSavingsNeeded: number
@@ -35,6 +45,7 @@ export interface WishlistFilter {
     max: number
   }
   canAfford?: boolean
+  completed?: boolean
   searchText?: string
 }
 

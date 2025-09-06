@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心愿添加功能调试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .test-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .test-button {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+        }
+        .test-result {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .info { color: #3b82f6; }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+        }
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .modal-test {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.95) 0%, rgba(37, 99, 235, 0.95) 100%);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .close-btn {
+            float: right;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            margin: -10px -10px 10px 10px;
+        }
+        .nav-links {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .nav-links a {
+            color: #60a5fa;
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 心愿添加功能调试</h1>
+    
+    <div class="nav-links">
+        <a href="/src/pages/Settings.vue?tab=wishlist" target="_blank">打开心愿管理页面</a>
+        <a href="/" target="_blank">返回主页</a>
+    </div>
+
+    <div class="test-container">
+        <h2>📋 调试步骤</h2>
+        <button class="test-button" onclick="checkLocalStorage()">1. 检查localStorage状态</button>
+        <button class="test-button" onclick="testModalDisplay()">2. 测试弹窗显示</button>
+        <button class="test-button" onclick="simulateAddWish()">3. 模拟添加心愿</button>
+        <button class="test-button" onclick="checkEventHandlers()">4. 检查事件处理</button>
+        <button class="test-button" onclick="testFormValidation()">5. 测试表单验证</button>
+        <button class="test-button" onclick="clearAllData()">🗑️ 清空所有数据</button>
+        <div id="debugResult" class="test-result"></div>
+    </div>
+
+    <div class="test-container">
+        <h2>🧪 手动测试表单</h2>
+        <div class="form-group">
+            <label class="form-label">心愿名称:</label>
+            <input type="text" id="testWishName" class="form-input" placeholder="输入心愿名称">
+        </div>
+        <div class="form-group">
+            <label class="form-label">价格:</label>
+            <input type="number" id="testWishPrice" class="form-input" placeholder="输入价格" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+            <label class="form-label">描述:</label>
+            <input type="text" id="testWishDesc" class="form-input" placeholder="输入描述（可选）">
+        </div>
+        <div class="form-group">
+            <label class="form-label">分类:</label>
+            <input type="text" id="testWishCategory" class="form-input" placeholder="输入分类（可选）">
+        </div>
+        <div class="form-group">
+            <label class="form-label">标签:</label>
+            <input type="text" id="testWishTags" class="form-input" placeholder="输入标签，用逗号分隔">
+        </div>
+        <button class="test-button" onclick="manualAddWish()">手动添加心愿</button>
+        <div id="manualResult" class="test-result"></div>
+    </div>
+
+    <div class="test-container">
+        <h2>📊 当前数据状态</h2>
+        <button class="test-button" onclick="showCurrentData()">显示当前数据</button>
+        <div id="dataStatus" class="test-result"></div>
+    </div>
+
+    <!-- 模拟弹窗 -->
+    <div id="testModal" class="modal-test">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeTestModal()">&times;</button>
+            <h3>测试弹窗</h3>
+            <p>这是一个测试弹窗，用于验证弹窗显示功能。</p>
+            <button class="test-button" onclick="closeTestModal()">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        let debugLog = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            debugLog.push({message: logEntry, type});
+            updateDebugDisplay();
+            console.log(logEntry);
+        }
+        
+        function updateDebugDisplay() {
+            const result = document.getElementById('debugResult');
+            result.innerHTML = debugLog.map(entry => 
+                `<div class="${entry.type}">${entry.message}</div>`
+            ).join('');
+            result.scrollTop = result.scrollHeight;
+        }
+        
+        function checkLocalStorage() {
+            log('=== 检查localStorage状态 ===', 'info');
+            
+            try {
+                // 检查localStorage可用性
+                if (typeof Storage === 'undefined') {
+                    log('❌ localStorage不可用', 'error');
+                    return;
+                }
+                log('✅ localStorage可用', 'success');
+                
+                // 检查现有数据
+                const wishlist = localStorage.getItem('wishlist');
+                if (wishlist) {
+                    const data = JSON.parse(wishlist);
+                    log(`📋 现有心愿数量: ${data.length}`, 'info');
+                    data.forEach((wish, index) => {
+                        log(`  ${index + 1}. ${wish.name} - ¥${wish.price}`, 'info');
+                    });
+                } else {
+                    log('📋 暂无心愿数据', 'warning');
+                }
+                
+                // 检查存储空间
+                const testData = 'test';
+                localStorage.setItem('test', testData);
+                localStorage.removeItem('test');
+                log('✅ localStorage读写正常', 'success');
+                
+            } catch (error) {
+                log(`❌ localStorage检查失败: ${error.message}`, 'error');
+            }
+        }
+        
+        function testModalDisplay() {
+            log('=== 测试弹窗显示 ===', 'info');
+            
+            const modal = document.getElementById('testModal');
+            modal.style.display = 'flex';
+            log('✅ 测试弹窗已显示', 'success');
+            
+            // 3秒后自动关闭
+            setTimeout(() => {
+                if (modal.style.display === 'flex') {
+                    closeTestModal();
+                    log('⏰ 测试弹窗自动关闭', 'info');
+                }
+            }, 3000);
+        }
+        
+        function closeTestModal() {
+            document.getElementById('testModal').style.display = 'none';
+        }
+        
+        function simulateAddWish() {
+            log('=== 模拟添加心愿 ===', 'info');
+            
+            try {
+                // 模拟心愿数据
+                const wishData = {
+                    name: '测试心愿 ' + Date.now(),
+                    description: '这是一个测试心愿',
+                    price: Math.floor(Math.random() * 1000) + 100,
+                    category: '测试分类',
+                    priority: 'medium',
+                    tags: ['测试', '调试']
+                };
+                
+                log(`📝 创建心愿数据: ${wishData.name}`, 'info');
+                
+                // 模拟保存逻辑
+                const newWish = {
+                    id: Date.now().toString(),
+                    ...wishData,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                // 获取现有数据
+                let wishlist = [];
+                const existing = localStorage.getItem('wishlist');
+                if (existing) {
+                    wishlist = JSON.parse(existing);
+                }
+                
+                // 添加新心愿
+                wishlist.push(newWish);
+                
+                // 保存到localStorage
+                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                
+                log(`✅ 心愿添加成功! ID: ${newWish.id}`, 'success');
+                log(`💰 价格: ¥${newWish.price}`, 'info');
+                log(`📊 当前心愿总数: ${wishlist.length}`, 'info');
+                
+            } catch (error) {
+                log(`❌ 模拟添加失败: ${error.message}`, 'error');
+            }
+        }
+        
+        function checkEventHandlers() {
+            log('=== 检查事件处理 ===', 'info');
+            
+            // 检查Vue应用是否存在
+            if (typeof window.Vue !== 'undefined') {
+                log('✅ Vue框架已加载', 'success');
+            } else {
+                log('⚠️ Vue框架未检测到', 'warning');
+            }
+            
+            // 检查常见的DOM元素
+            const commonSelectors = [
+                '[data-testid="add-wish-btn"]',
+                '.add-wish-button',
+                '#addWishButton',
+                'button[onclick*="wish"]'
+            ];
+            
+            let foundElements = 0;
+            commonSelectors.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                if (elements.length > 0) {
+                    log(`✅ 找到元素: ${selector} (${elements.length}个)`, 'success');
+                    foundElements++;
+                } else {
+                    log(`❌ 未找到元素: ${selector}`, 'warning');
+                }
+            });
+            
+            if (foundElements === 0) {
+                log('⚠️ 未找到相关的心愿按钮元素', 'warning');
+                log('💡 建议检查Settings.vue页面是否正确加载', 'info');
+            }
+        }
+        
+        function testFormValidation() {
+            log('=== 测试表单验证 ===', 'info');
+            
+            // 测试空名称
+            const emptyNameResult = validateWishData({ name: '', price: 100 });
+            log(`空名称验证: ${emptyNameResult.valid ? '❌ 应该失败' : '✅ 正确拒绝'}`, 
+                emptyNameResult.valid ? 'error' : 'success');
+            
+            // 测试无效价格
+            const invalidPriceResult = validateWishData({ name: '测试', price: 0 });
+            log(`无效价格验证: ${invalidPriceResult.valid ? '❌ 应该失败' : '✅ 正确拒绝'}`, 
+                invalidPriceResult.valid ? 'error' : 'success');
+            
+            // 测试有效数据
+            const validResult = validateWishData({ name: '测试心愿', price: 100 });
+            log(`有效数据验证: ${validResult.valid ? '✅ 正确通过' : '❌ 应该通过'}`, 
+                validResult.valid ? 'success' : 'error');
+        }
+        
+        function validateWishData(data) {
+            if (!data.name || !data.name.trim()) {
+                return { valid: false, error: '请输入愿望名称' };
+            }
+            
+            if (!data.price || data.price <= 0) {
+                return { valid: false, error: '请输入有效的价格' };
+            }
+            
+            return { valid: true };
+        }
+        
+        function manualAddWish() {
+            const resultDiv = document.getElementById('manualResult');
+            
+            try {
+                const wishData = {
+                    name: document.getElementById('testWishName').value,
+                    description: document.getElementById('testWishDesc').value,
+                    price: parseFloat(document.getElementById('testWishPrice').value) || 0,
+                    category: document.getElementById('testWishCategory').value,
+                    tags: document.getElementById('testWishTags').value
+                        .split(',')
+                        .map(tag => tag.trim())
+                        .filter(tag => tag.length > 0)
+                };
+                
+                // 验证数据
+                const validation = validateWishData(wishData);
+                if (!validation.valid) {
+                    resultDiv.innerHTML = `<div class="error">❌ ${validation.error}</div>`;
+                    return;
+                }
+                
+                // 创建完整的心愿对象
+                const newWish = {
+                    id: Date.now().toString(),
+                    ...wishData,
+                    priority: 'medium',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                // 保存到localStorage
+                let wishlist = [];
+                const existing = localStorage.getItem('wishlist');
+                if (existing) {
+                    wishlist = JSON.parse(existing);
+                }
+                
+                wishlist.push(newWish);
+                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ 心愿添加成功!</div>
+                    <div class="info">ID: ${newWish.id}</div>
+                    <div class="info">名称: ${newWish.name}</div>
+                    <div class="info">价格: ¥${newWish.price}</div>
+                    <div class="info">当前总数: ${wishlist.length}</div>
+                `;
+                
+                // 清空表单
+                document.getElementById('testWishName').value = '';
+                document.getElementById('testWishPrice').value = '';
+                document.getElementById('testWishDesc').value = '';
+                document.getElementById('testWishCategory').value = '';
+                document.getElementById('testWishTags').value = '';
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ 添加失败: ${error.message}</div>`;
+            }
+        }
+        
+        function showCurrentData() {
+            const statusDiv = document.getElementById('dataStatus');
+            
+            try {
+                const wishlist = localStorage.getItem('wishlist');
+                const userData = localStorage.getItem('userData');
+                
+                let html = '<h4>📊 localStorage数据状态</h4>';
+                
+                if (wishlist) {
+                    const data = JSON.parse(wishlist);
+                    html += `<div class="success">✅ 心愿列表: ${data.length} 项</div>`;
+                    data.forEach((wish, index) => {
+                        html += `<div class="info">  ${index + 1}. ${wish.name} - ¥${wish.price} (${wish.id})</div>`;
+                    });
+                } else {
+                    html += '<div class="warning">⚠️ 暂无心愿数据</div>';
+                }
+                
+                if (userData) {
+                    html += '<div class="success">✅ 用户数据存在</div>';
+                } else {
+                    html += '<div class="warning">⚠️ 暂无用户数据</div>';
+                }
+                
+                // 计算存储大小
+                const totalSize = (wishlist || '').length + (userData || '').length;
+                html += `<div class="info">💾 存储大小: ${totalSize} 字符</div>`;
+                
+                statusDiv.innerHTML = html;
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="error">❌ 数据读取失败: ${error.message}</div>`;
+            }
+        }
+        
+        function clearAllData() {
+            if (confirm('确定要清空所有测试数据吗？这将删除所有心愿和用户数据。')) {
+                localStorage.removeItem('wishlist');
+                localStorage.removeItem('userData');
+                debugLog = [];
+                updateDebugDisplay();
+                document.getElementById('dataStatus').innerHTML = '';
+                document.getElementById('manualResult').innerHTML = '';
+                log('🗑️ 所有数据已清空', 'warning');
+            }
+        }
+        
+        // 页面加载时自动检查
+        window.addEventListener('load', () => {
+            log('🚀 心愿添加功能调试页面已加载', 'info');
+            log('💡 点击上方按钮开始调试', 'info');
+        });
+    </script>
+</body>
+</html>
